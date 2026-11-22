@@ -102,6 +102,9 @@ jobs:
         # and Jennifer checks argument types when a call runs rather than when it parses -
         # so a signature changed in one of them is invisible until it executes. This drives
         # the real binary under a pty.
+        # Forgejo's runner is a small shared host: give the game twice the time.
+        env:
+          SMOKE_SLOW: ${{ github.server_url != 'https://github.com' && '2' || '1' }}
         run: sh scripts/smoke.sh
 
       - name: Build the release tarball
@@ -133,7 +136,11 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload the tarball
+        # Forgejo's runner has no artifact service for upload-artifact v4 and
+        # later (GHESNotSupportedError), so only GitHub keeps the upload.
+        if: github.server_url == 'https://github.com'
+        uses: actions/upload-artifact@v4
         with:
           name: jsnake-dev-tarball
           path: dist/*

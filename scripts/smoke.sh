@@ -21,6 +21,11 @@ jsnake="$here/../bin/jsnake"
 log=$(mktemp -d)
 trap 'rm -rf "$log"' EXIT
 fails=0
+# SMOKE_SLOW stretches every timeout and every pause in a key script by that
+# factor, for a loaded CI runner where the game takes longer to reach its first
+# screen and a key sent on the usual schedule lands before it.
+slow=${SMOKE_SLOW:-1}
+t() { awk -v s="$1" -v f="$slow" 'BEGIN { print s * f }'; }
 
 # The words the title screen puts on the page, used to tell "waiting to start" from
 # "already playing" below.
@@ -35,7 +40,7 @@ run() {
     keys=$1
     shift
     out="$log/$name.log"
-    ( printf '%s' "$keys" | timeout "$seconds" script -qec "$jsnake $*" /dev/null ) \
+    ( printf '%s' "$keys" | timeout "$(t "$seconds")" script -qec "$jsnake $*" /dev/null ) \
         >"$out" 2>&1 || true
     if grep -qE 'runtime error|parse error|lex error' "$out"; then
         echo "FAIL $name"
@@ -65,7 +70,9 @@ timed() {
     keyscript=$1
     shift
     out="$log/$name.log"
-    ( eval "$keyscript" | timeout "$seconds" script -qec "$jsnake $*" /dev/null ) \
+    # `sleep` in the key script is stretched by SMOKE_SLOW too.
+    ( (sleep() { command sleep "$(t "$1")"; }; eval "$keyscript") \
+        | timeout "$(t "$seconds")" script -qec "$jsnake $*" /dev/null ) \
         >"$out" 2>&1 || true
     if grep -qE 'runtime error|parse error|lex error' "$out"; then
         echo "FAIL $name"
@@ -129,7 +136,7 @@ sized() {
     shift
     out="$log/$name.log"
     ( printf '%s' "$keys" \
-        | timeout "$seconds" script -qec "stty rows $rows cols $cols; $jsnake $*" /dev/null ) \
+        | timeout "$(t "$seconds")" script -qec "stty rows $rows cols $cols; $jsnake $*" /dev/null ) \
         >"$out" 2>&1 || true
     if grep -qE 'runtime error|parse error|lex error' "$out"; then
         echo "FAIL $name"
@@ -236,9 +243,9 @@ run "join-refused"  6 ""  join --host 127.0.0.1:47999 --mode tcp
 # (`view.renderOn`). No test reaches that loop, and none of the cases above get a client
 # past the handshake. The host runs in its own pty in the background; the client's keys
 # are only a sleep, so its stdin stays open and it plays until the timeout.
-( sleep 9 | timeout 9 script -qec "$jsnake host --port 47912 --now --players 3 --bots 1 --name smoke" /dev/null ) \
+( sleep "$(t 9)" | timeout "$(t 9)" script -qec "$jsnake host --port 47912 --now --players 3 --bots 1 --name smoke" /dev/null ) \
     >"$log/join-host.log" 2>&1 &
-sleep 1.5
+sleep "$(t 1.5)"
 timed "join-play" 6 "sleep 6" join --host 127.0.0.1:47912 --name guest
 wait
 
