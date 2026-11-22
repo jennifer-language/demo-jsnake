@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.26.0
+# pragma-jennifer-version: >=0.27.0
 #
 # White-box tests for proto.j: every message's round trip, the name scrubber,
 # stream framing, and - at least as important - what happens to the malformed,
@@ -36,7 +36,7 @@ func testCleanNameDropsControlCharactersAndNewlines() {
 }
 
 func testCleanNameTrimsToTheLimit() {
-    def long as string init strings.repeat("x", 40);
+    def long as string init strings.replicate("x", 40);
     testing.assertEqual(len(cleanName($long)), MAX_NAME);
 }
 
@@ -101,8 +101,8 @@ func testJoinFromAnotherVersionIsRefused() {
 func testJoinScrubsOnTheHostSide() {
     # A hand-rolled client can skip its own scrubber; the host's decoder cannot.
     testing.assertEqual(
-        decode("JOIN|1|" + strings.repeat("z", 50)).text,
-        strings.repeat("z", MAX_NAME));
+        decode("JOIN|1|" + strings.replicate("z", 50)).text,
+        strings.replicate("z", MAX_NAME));
 }
 
 # --- WELCOME -----------------------------------------------------------------
@@ -390,7 +390,7 @@ func testDecodeOfRubbishIsBadNotAThrow() {
     testing.assertEqual(decode("|||||").kind, BAD);
     testing.assertEqual(decode("\n").kind, BAD);
     testing.assertEqual(decode("GET / HTTP/1.1").kind, BAD);
-    testing.assertEqual(decode(strings.repeat("A", 5000)).kind, BAD);
+    testing.assertEqual(decode(strings.replicate("A", 5000)).kind, BAD);
 }
 
 func testDecodeKeepsTheOffendingLineForTheLog() {
@@ -573,7 +573,7 @@ func packed(width as int, height as int) {
     def g as rules.Game init rules.newGame($width, $height, 1);
     def per as int init ($width * $height) // rules.MAX_PLAYERS;
     for (def id as int init 1; $id <= rules.MAX_PLAYERS; $id = $id + 1) {
-        $g = rules.addSnake($g, $id, strings.repeat("m", MAX_NAME));
+        $g = rules.addSnake($g, $id, strings.replicate("m", MAX_NAME));
         def body as list of geom.Point init [];
         for (def i as int init 0; $i < $per; $i = $i + 1) {
             def at as int init ($id - 1) * $per + $i;

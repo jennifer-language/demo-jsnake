@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.26.0
+# pragma-jennifer-version: >=0.27.0
 # pragma-jennifer-capability: net
 #
 # White-box tests for link.j. The pure helpers are tested directly; the
@@ -131,12 +131,12 @@ func testCappedPassesAnOrdinaryBuffer() {
 }
 
 func testCappedDiscardsAFloodWithNoNewline() {
-    def flood as string init strings.repeat("x", MAX_BUFFER + 1);
+    def flood as string init strings.replicate("x", MAX_BUFFER + 1);
     testing.assertEqual(capped($flood), "");
 }
 
 func testDecodeUtf8ReadsText() {
-    testing.assertEqual(decodeUtf8(convert.bytesFromString("utf-8", "PING|1")), "PING|1");
+    testing.assertEqual(decodeUtf8(encoding.encode("utf-8", "PING|1")), "PING|1");
 }
 
 func testDecodeUtf8DropsBinaryNoise() {

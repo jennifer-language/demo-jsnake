@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.26.0
+# pragma-jennifer-version: >=0.27.0
 # pragma-jennifer-capability: net
 
 /**
@@ -50,6 +50,7 @@ use channel;
 use convert;
 use strings;
 use maps;
+use encoding;
 
 import "./proto.j" as proto;
 
@@ -363,7 +364,7 @@ export func hostOf(address as string) {
     if ($cut < 0) {
         return $address;
     }
-    return strings.substring($address, 0, $cut);
+    return $address[..$cut];
 }
 
 # lastColon is the rune index of the final ":" in s, or -1 when there is none.
@@ -495,7 +496,7 @@ func bufferOf(h as Host, peer as string) {
  * @return {Host} the host, less the peer when the send failed
  */
 export func send(h as Host, peer as string, line as string) {
-    def payload as bytes init convert.bytesFromString("utf-8", proto.wire($line));
+    def payload as bytes init encoding.encode("utf-8", proto.wire($line));
     if ($h.mode == UDP) {
         try {
             net.sendTo($h.udp, $peer, $payload);
@@ -646,7 +647,7 @@ export func tell(c as Client, line as string) {
         return $c;
     }
     def out as Client init $c;
-    def payload as bytes init convert.bytesFromString("utf-8", proto.wire($line));
+    def payload as bytes init encoding.encode("utf-8", proto.wire($line));
     try {
         if ($out.mode == UDP) {
             net.sendTo($out.udp, $out.server, $payload);
@@ -740,7 +741,7 @@ export func peers(h as Host) {
 # game loop.
 func decodeUtf8(raw as bytes) {
     try {
-        return convert.stringFromBytes("utf-8", $raw);
+        return encoding.decode("utf-8", $raw);
     } catch (e) {
         return "";
     }

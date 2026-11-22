@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.26.0
+# pragma-jennifer-version: >=0.27.0
 # pragma-jennifer-capability: net
 
 /**
@@ -42,6 +42,7 @@
 use net;
 use io;
 use convert;
+use encoding;
 
 import "./proto.j" as proto;
 import "./link.j" as link;
@@ -182,7 +183,7 @@ export func serve(r as Responder, players as int) {
         $r.name,
         $players,
         $r.capacity);
-    def payload as bytes init convert.bytesFromString("utf-8", proto.wire($offer));
+    def payload as bytes init encoding.encode("utf-8", proto.wire($offer));
     net.setReadDeadline($r.sock, SERVE_MS);
     # A deadline is a read and write deadline both, so an expired one would make
     # the reply below fail; it is cleared on the way out of every path.
@@ -210,7 +211,7 @@ export func serve(r as Responder, players as int) {
 func isQuery(raw as bytes) {
     def text as string init "";
     try {
-        $text = convert.stringFromBytes("utf-8", $raw);
+        $text = encoding.decode("utf-8", $raw);
     } catch (e) {
         return false;
     }
@@ -269,7 +270,7 @@ export func discoverOn(port as int, timeoutMs as int) {
     def sock as net.UDPSocket init net.listenUDP(":0");
     defer closeQuietly($sock);
     enableBroadcast($sock);
-    def query as bytes init convert.bytesFromString("utf-8", proto.wire(proto.encodeQuery()));
+    def query as bytes init encoding.encode("utf-8", proto.wire(proto.encodeQuery()));
     sendQuietly($sock, link.address(BROADCAST_ADDRESS, $port), $query);
     sendQuietly($sock, link.address(LOOPBACK_ADDRESS, $port), $query);
     return collect($sock, $timeoutMs);
@@ -306,7 +307,7 @@ func absorb(found as list of Found, d as net.Datagram) {
     def out as list of Found init $found;
     def text as string init "";
     try {
-        $text = convert.stringFromBytes("utf-8", $d.data);
+        $text = encoding.decode("utf-8", $d.data);
     } catch (e) {
         return $out;
     }
