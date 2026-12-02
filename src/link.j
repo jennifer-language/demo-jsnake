@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.28.0
 # pragma-jennifer-capability: net
 
 /**
@@ -608,7 +608,7 @@ export func dial(mode as string, address as string, timeoutMs as int) {
     return Client{
         mode: TCP,
         udp: net.UDPSocket{id: 0},
-        conn: net.connect($address, $timeoutMs),
+        conn: net.connectWith($address, net.ConnectOptions{timeoutMs: $timeoutMs}),
         server: $address,
         buffer: "",
         open: true

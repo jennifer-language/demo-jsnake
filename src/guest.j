@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.28.0
 # pragma-jennifer-capability: net
 
 /**
@@ -739,5 +739,5 @@ func screenSize() {
 
 # nowMs is the wall clock in milliseconds.
 func nowMs() {
-    return time.unixMillis(time.now());
+    return time.unixMilliseconds(time.now());
 }

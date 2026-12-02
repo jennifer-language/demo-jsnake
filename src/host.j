@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.28.0
 # pragma-jennifer-capability: net
 
 /**
@@ -1902,7 +1902,7 @@ func conventionalSize() {
 # nowMs is the wall clock in milliseconds - the host's only notion of time, used
 # to decide when the next tick is due.
 func nowMs() {
-    return time.unixMillis(time.now());
+    return time.unixMilliseconds(time.now());
 }
 
 # seedFrom turns a requested seed into a real one: 0 means "surprise me", which
@@ -1911,7 +1911,7 @@ func seedFrom(requested as int) {
     if ($requested != 0) {
         return $requested;
     }
-    return time.unixMillis(time.now());
+    return time.unixMilliseconds(time.now());
 }
 
 # loop is the host's main pass: input, network, discovery, tick, draw, sleep.
