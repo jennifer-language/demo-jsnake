@@ -77,7 +77,7 @@ export def struct Point {
  * @param y {int} the row
  * @return {Point} the cell
  */
-export func at(x as int, y as int) {
+export func at(x as int, y as int) as Point {
     return Point{x: $x, y: $y};
 }
 
@@ -87,7 +87,7 @@ export func at(x as int, y as int) {
  * @param b {Point} the second cell
  * @return {bool} true when both coordinates match
  */
-export func equals(a as Point, b as Point) {
+export func equals(a as Point, b as Point) as bool {
     return $a.x == $b.x and $a.y == $b.y;
 }
 
@@ -97,7 +97,7 @@ export func equals(a as Point, b as Point) {
  * @param dir {string} the candidate direction
  * @return {bool} true when `dir` is `UP`, `DOWN`, `LEFT`, or `RIGHT`
  */
-export func isDirection(dir as string) {
+export func isDirection(dir as string) as bool {
     return $dir == UP or $dir == DOWN or $dir == LEFT or $dir == RIGHT;
 }
 
@@ -109,7 +109,7 @@ export func isDirection(dir as string) {
  * @param dir {string} the direction to move in
  * @return {Point} the neighbouring cell
  */
-export func step(p as Point, dir as string) {
+export func step(p as Point, dir as string) as Point {
     match ($dir) {
         when UP { return at($p.x, $p.y - 1); }
         when DOWN { return at($p.x, $p.y + 1); }
@@ -125,7 +125,7 @@ export func step(p as Point, dir as string) {
  * @param dir {string} the direction to reverse
  * @return {string} the reversed direction
  */
-export func opposite(dir as string) {
+export func opposite(dir as string) as string {
     match ($dir) {
         when UP { return DOWN; }
         when DOWN { return UP; }
@@ -142,7 +142,7 @@ export func opposite(dir as string) {
  * @param b {string} the requested direction
  * @return {bool} true when `b` reverses `a`
  */
-export func isReverse(a as string, b as string) {
+export func isReverse(a as string, b as string) as bool {
     return isDirection($a) and $b == opposite($a);
 }
 
@@ -153,7 +153,7 @@ export func isReverse(a as string, b as string) {
  * @param height {int} the field height in cells
  * @return {bool} true when the cell is on the field
  */
-export func inBounds(p as Point, width as int, height as int) {
+export func inBounds(p as Point, width as int, height as int) as bool {
     return $p.x >= 0 and $p.x < $width and $p.y >= 0 and $p.y < $height;
 }
 
@@ -164,7 +164,7 @@ export func inBounds(p as Point, width as int, height as int) {
  * @param p {Point} the cell to find
  * @return {int} the 0-based index, or -1
  */
-export func indexOf(cells as list of Point, p as Point) {
+export func indexOf(cells as list of Point, p as Point) as int {
     for (def i as int init 0; $i < len($cells); $i = $i + 1) {
         if (equals($cells[$i], $p)) {
             return $i;
@@ -179,7 +179,7 @@ export func indexOf(cells as list of Point, p as Point) {
  * @param p {Point} the cell to find
  * @return {bool} true when the cell occurs in the list
  */
-export func contains(cells as list of Point, p as Point) {
+export func contains(cells as list of Point, p as Point) as bool {
     return indexOf($cells, $p) >= 0;
 }
 
@@ -194,7 +194,7 @@ export func contains(cells as list of Point, p as Point) {
  * @param height {int} the field height in cells
  * @return {Point} the equivalent cell on the field
  */
-export func wrap(p as Point, width as int, height as int) {
+export func wrap(p as Point, width as int, height as int) as Point {
     if ($width <= 0 or $height <= 0) {
         return $p;
     }
@@ -209,7 +209,7 @@ export func wrap(p as Point, width as int, height as int) {
  * @param width {int} the field width in cells
  * @return {int} the row-major index
  */
-export func index(p as Point, width as int) {
+export func index(p as Point, width as int) as int {
     return $p.y * $width + $p.x;
 }
 
@@ -220,7 +220,7 @@ export func index(p as Point, width as int) {
  * @param width {int} the field width in cells
  * @return {Point} the cell
  */
-export func fromIndex(i as int, width as int) {
+export func fromIndex(i as int, width as int) as Point {
     return at($i % $width, $i // $width);
 }
 
@@ -232,7 +232,7 @@ export func fromIndex(i as int, width as int) {
  * @param b {Point} the second cell
  * @return {int} the step distance
  */
-export func distance(a as Point, b as Point) {
+export func distance(a as Point, b as Point) as int {
     return absOf($a.x - $b.x) + absOf($a.y - $b.y);
 }
 
@@ -251,7 +251,7 @@ func absOf(n as int) {
  * @param p {Point} the cell
  * @return {string} the cell key
  */
-export func key(p as Point) {
+export func key(p as Point) as string {
     return convert.toString($p.x) + KEY_SEPARATOR + convert.toString($p.y);
 }
 
@@ -262,7 +262,7 @@ export func key(p as Point) {
  * @param s {string} the cell key, as `key` spells it
  * @return {Point} the decoded cell, or `(0, 0)` when `s` is malformed
  */
-export func fromKey(s as string) {
+export func fromKey(s as string) as Point {
     def parts as list of string init strings.split($s, KEY_SEPARATOR);
     if (len($parts) != 2) {
         return at(0, 0);
@@ -288,7 +288,7 @@ func toIntOrZero(s as string) {
  * @param fallback {int} the value to use when `s` is not an integer
  * @return {int} the parsed integer, or `fallback`
  */
-export func toIntOr(s as string, fallback as int) {
+export func toIntOr(s as string, fallback as int) as int {
     try {
         return convert.toInt($s);
     } catch (e) {

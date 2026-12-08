@@ -231,7 +231,7 @@ export def struct Options {
  * default port, discoverable, with the host playing.
  * @return {Options} the default options
  */
-export func defaults() {
+export func defaults() as Options {
     return Options{
         mode: link.UDP,
         port: link.DEFAULT_PORT,
@@ -258,7 +258,7 @@ export func defaults() {
  * @param policy {string} the candidate policy name
  * @return {bool} true for `FORFEIT` or `TAKEOVER`
  */
-export func isLeavePolicy(policy as string) {
+export func isLeavePolicy(policy as string) as bool {
     return $policy == FORFEIT or $policy == TAKEOVER;
 }
 
@@ -269,7 +269,7 @@ export func isLeavePolicy(policy as string) {
  * @param policy {string} the requested policy name
  * @return {string} a policy from `LEAVE_POLICIES`
  */
-export func leavePolicyOr(policy as string) {
+export func leavePolicyOr(policy as string) as string {
     if (isLeavePolicy($policy)) {
         return $policy;
     }
@@ -286,7 +286,12 @@ export func leavePolicyOr(policy as string) {
  * @param tickMs {int} the requested tick period in milliseconds
  * @return {Table} the empty table
  */
-export func newTable(width as int, height as int, seed as int, capacity as int, tickMs as int) {
+export func newTable(
+    width as int,
+    height as int,
+    seed as int,
+    capacity as int,
+    tickMs as int) as Table {
     return Table{
         game: rules.newGame($width, $height, $seed),
         players: [],
@@ -314,7 +319,7 @@ func clamp(v as int, lo as int, hi as int) {
  * @param peer {string} the transport peer
  * @return {int} the index into `t.players`, or -1
  */
-export func seatOf(t as Table, peer as string) {
+export func seatOf(t as Table, peer as string) as int {
     if (len($peer) == 0) {
         return -1;
     }
@@ -332,7 +337,7 @@ export func seatOf(t as Table, peer as string) {
  * @param peer {string} the transport peer
  * @return {int} the player id, or 0
  */
-export func idAt(t as Table, peer as string) {
+export func idAt(t as Table, peer as string) as int {
     def i as int init seatOf($t, $peer);
     if ($i < 0) {
         return 0;
@@ -346,7 +351,7 @@ export func idAt(t as Table, peer as string) {
  * @param id {int} the player id
  * @return {int} the index into `t.players`, or -1
  */
-export func indexOfId(t as Table, id as int) {
+export func indexOfId(t as Table, id as int) as int {
     for (def i as int init 0; $i < len($t.players); $i = $i + 1) {
         if ($t.players[$i].id == $id) {
             return $i;
@@ -361,7 +366,7 @@ export func indexOfId(t as Table, id as int) {
  * @param t {Table} the table to inspect
  * @return {int} the local player's id, or 0
  */
-export func localId(t as Table) {
+export func localId(t as Table) as int {
     for (def p in $t.players) {
         if ($p.local) {
             return $p.id;
@@ -375,7 +380,7 @@ export func localId(t as Table) {
  * @param t {Table} the table to inspect
  * @return {bool} true when no more players may be seated
  */
-export func isFull(t as Table) {
+export func isFull(t as Table) as bool {
     return len($t.players) >= $t.capacity;
 }
 
@@ -389,7 +394,7 @@ export func isFull(t as Table) {
  * @param cols {int} the host's terminal columns
  * @return {Table} the table with the local player seated
  */
-export func seatLocal(t as Table, name as string, rows as int, cols as int) {
+export func seatLocal(t as Table, name as string, rows as int, cols as int) as Table {
     if (isFull($t) or localId($t) != 0) {
         return $t;
     }
@@ -404,7 +409,7 @@ export func seatLocal(t as Table, name as string, rows as int, cols as int) {
  * @param level {string} the difficulty, one of `bot.LEVELS`
  * @return {Table} the table with one more computer player
  */
-export func seatBot(t as Table, level as string) {
+export func seatBot(t as Table, level as string) as Table {
     if (isFull($t)) {
         return $t;
     }
@@ -427,7 +432,7 @@ export func seatBot(t as Table, level as string) {
  * @param t {Table} the table
  * @return {int} the number of computer players that would fit, never negative
  */
-export func maxBots(t as Table) {
+export func maxBots(t as Table) as int {
     def spare as int init $t.capacity - humanCount($t);
     if ($spare < 0) {
         return 0;
@@ -449,7 +454,7 @@ export func maxBots(t as Table) {
  * @param t {Table} the table it is being applied to
  * @return {Setup} the setup, with `bots` no higher than `maxBots`
  */
-export func fitBots(s as Setup, t as Table) {
+export func fitBots(s as Setup, t as Table) as Setup {
     def room as int init maxBots($t);
     if ($s.bots <= $room) {
         return $s;
@@ -466,7 +471,7 @@ export func fitBots(s as Setup, t as Table) {
  * @param level {string} the difficulty they all play at
  * @return {Table} the table with the computer players seated
  */
-export func seatBots(t as Table, n as int, level as string) {
+export func seatBots(t as Table, n as int, level as string) as Table {
     def out as Table init $t;
     for (def i as int init 0; $i < $n; $i = $i + 1) {
         $out = seatBot($out, $level);
@@ -532,7 +537,7 @@ func seatWith(
  * @param p {Player} the seat
  * @return {bool} true for a computer player
  */
-export func isBot(p as Player) {
+export func isBot(p as Player) as bool {
     return $p.kind == COMPUTER;
 }
 
@@ -541,7 +546,7 @@ export func isBot(p as Player) {
  * @param t {Table} the table to count
  * @return {int} the number of computer players
  */
-export func botCount(t as Table) {
+export func botCount(t as Table) as int {
     def n as int init 0;
     for (def p in $t.players) {
         if (isBot($p)) {
@@ -557,7 +562,7 @@ export func botCount(t as Table) {
  * @param t {Table} the table to count
  * @return {int} the number of human players
  */
-export func humanCount(t as Table) {
+export func humanCount(t as Table) as int {
     return len($t.players) - botCount($t);
 }
 
@@ -572,7 +577,7 @@ export func humanCount(t as Table) {
  * @param level {string} the difficulty the computer player takes over at
  * @return {Table} the table with that seat under new management
  */
-export func takeover(t as Table, peer as string, level as string) {
+export func takeover(t as Table, peer as string, level as string) as Table {
     def i as int init seatOf($t, $peer);
     if ($i < 0 or isBot($t.players[$i])) {
         return $t;
@@ -601,7 +606,7 @@ export func takeover(t as Table, peer as string, level as string) {
  * @param level {string} the difficulty a taking-over computer player plays at
  * @return {Table} the table after the policy
  */
-export func onLeave(t as Table, peer as string, policy as string, level as string) {
+export func onLeave(t as Table, peer as string, policy as string, level as string) as Table {
     if (leavePolicyOr($policy) == TAKEOVER) {
         return takeover($t, $peer, $level);
     }
@@ -615,7 +620,7 @@ export func onLeave(t as Table, peer as string, policy as string, level as strin
  * @param t {Table} the table
  * @return {Table} the table with every computer player's heading set
  */
-export func steerBots(t as Table) {
+export func steerBots(t as Table) as Table {
     def out as Table init $t;
     if (botCount($out) == 0) {
         return $out;
@@ -643,7 +648,7 @@ export func steerBots(t as Table) {
  * @param peer {string} the peer to unseat
  * @return {Table} the table without that player
  */
-export func unseat(t as Table, peer as string) {
+export func unseat(t as Table, peer as string) as Table {
     def i as int init seatOf($t, $peer);
     if ($i < 0) {
         return $t;
@@ -672,7 +677,7 @@ export func unseat(t as Table, peer as string) {
  * @param tick {int} the current tick, recorded as the peer's last activity
  * @return {Reaction} the new table, the replies to send, and the peers to forget
  */
-export func handle(t as Table, peer as string, line as string, tick as int) {
+export func handle(t as Table, peer as string, line as string, tick as int) as Reaction {
     def m as proto.Message init proto.decode($line);
     def out as Table init touch($t, $peer, $tick);
     match ($m.kind) {
@@ -747,7 +752,7 @@ func reply(t as Table, peer as string, line as string) {
  * @param dir {string} the direction, a `geom` direction
  * @return {Table} the table with the local snake's heading set
  */
-export func steerLocal(t as Table, dir as string) {
+export func steerLocal(t as Table, dir as string) as Table {
     def id as int init localId($t);
     if ($id == 0) {
         return $t;
@@ -765,7 +770,12 @@ export func steerLocal(t as Table, dir as string) {
  * @param idleTicks {int} how many ticks of silence to tolerate
  * @return {Reaction} the table without the idle players, and the goodbyes to send
  */
-export func sweep(t as Table, tick as int, idleTicks as int, policy as string, level as string) {
+export func sweep(
+    t as Table,
+    tick as int,
+    idleTicks as int,
+    policy as string,
+    level as string) as Reaction {
     def out as Table init $t;
     def replies as list of link.Packet init [];
     def dropped as list of string init [];
@@ -796,7 +806,7 @@ func isIdle(p as Player, tick as int, idleTicks as int) {
  * @param t {Table} the table
  * @return {Table} the table one tick later
  */
-export func advance(t as Table) {
+export func advance(t as Table) as Table {
     def out as Table init $t;
     $out.game = rules.advance($out.game);
     return $out;
@@ -807,7 +817,7 @@ export func advance(t as Table) {
  * @param t {Table} the table
  * @return {string} the encoded `STATE` message
  */
-export func stateLine(t as Table) {
+export func stateLine(t as Table) as string {
     return proto.encodeState($t.game);
 }
 
@@ -817,7 +827,7 @@ export func stateLine(t as Table) {
  * @param t {Table} the table
  * @return {list of string} the remote peers
  */
-export func audience(t as Table) {
+export func audience(t as Table) as list of string {
     def out as list of string init [];
     for (def p in $t.players) {
         if (not $p.local and not isBot($p) and len($p.peer) > 0) {
@@ -883,7 +893,7 @@ export def const TICK_STEP as int init 5;
  * @param opts {Options} the options the host was started with
  * @return {Setup} the initial setup, cursor on the first row
  */
-export func setupFrom(opts as Options) {
+export func setupFrom(opts as Options) as Setup {
     return Setup{
         tickMs: clamp($opts.tickMs, MIN_TICK_MS, MAX_TICK_MS),
         capacity: clamp($opts.capacity, 1, rules.MAX_PLAYERS),
@@ -910,7 +920,7 @@ export func setupFrom(opts as Options) {
  * @param k {screen.Key} the key pressed
  * @return {Setup} the setup after that key
  */
-export func pressed(s as Setup, k as screen.Key) {
+export func pressed(s as Setup, k as screen.Key) as Setup {
     def out as Setup init $s;
     # Escape backs out of wherever you are, and there is nothing behind the title screen -
     # so here, and only here, backing out means leaving the program.
@@ -1032,7 +1042,7 @@ func otherPolicy(policy as string) {
  * @param row {int} the row index, into `SETUP_ROWS`
  * @return {string} the value as the title screen shows it
  */
-export func setupValue(s as Setup, row as int) {
+export func setupValue(s as Setup, row as int) as string {
     match (SETUP_ROWS[wrapRow($row)]) {
         when "speed" { return io.sprintf("%d ms per move", $s.tickMs); }
         when "players" { return io.sprintf("%d", $s.capacity); }
@@ -1080,7 +1090,7 @@ func onOff(flag as bool) {
  * @param s {Setup} the setup as the host left it
  * @return {Options} the options to run
  */
-export func withSetup(opts as Options, s as Setup) {
+export func withSetup(opts as Options, s as Setup) as Options {
     def out as Options init $opts;
     $out.tickMs = $s.tickMs;
     $out.capacity = $s.capacity;
@@ -1111,7 +1121,7 @@ export func withSetup(opts as Options, s as Setup) {
  * @param cols {int} the host's terminal columns
  * @return {view.Room} the field size to play on
  */
-export func agreedField(t as Table, cap as view.Room, rows as int, cols as int) {
+export func agreedField(t as Table, cap as view.Room, rows as int, cols as int) as view.Room {
     def room as view.Room init view.smaller(
         $cap,
         view.maxField($rows, $cols, $t.capacity, $t.game.specials));
@@ -1136,7 +1146,7 @@ export func agreedField(t as Table, cap as view.Room, rows as int, cols as int) 
  * @param cols {int} the host's terminal columns
  * @return {bool} true when the cap, rather than a terminal, set the size
  */
-export func cappedByHost(t as Table, cap as view.Room, rows as int, cols as int) {
+export func cappedByHost(t as Table, cap as view.Room, rows as int, cols as int) as bool {
     def unlimited as view.Room init view.Room{width: rules.MAX_WIDTH, height: rules.MAX_HEIGHT};
     def free as view.Room init agreedField($t, $unlimited, $rows, $cols);
     def held as view.Room init agreedField($t, $cap, $rows, $cols);
@@ -1156,7 +1166,7 @@ export func cappedByHost(t as Table, cap as view.Room, rows as int, cols as int)
  * @param cols {int} the host's terminal columns
  * @return {view.Room} the field to play on
  */
-export func playableField(t as Table, opts as Options, rows as int, cols as int) {
+export func playableField(t as Table, opts as Options, rows as int, cols as int) as view.Room {
     return view.withinArea(
         agreedField($t, capFrom($opts), $rows, $cols),
         link.maxFieldArea($opts.mode));
@@ -1172,7 +1182,7 @@ export func playableField(t as Table, opts as Options, rows as int, cols as int)
  * @param cols {int} the host's terminal columns
  * @return {string} one of `BY_TERMINAL`, `BY_CAP`, or `BY_TRANSPORT`
  */
-export func fieldLimit(t as Table, opts as Options, rows as int, cols as int) {
+export func fieldLimit(t as Table, opts as Options, rows as int, cols as int) as string {
     def free as view.Room init agreedField($t, capFrom($opts), $rows, $cols);
     def played as view.Room init playableField($t, $opts, $rows, $cols);
     if ($played.width < $free.width or $played.height < $free.height) {
@@ -1207,7 +1217,7 @@ export def const BY_TRANSPORT as string init "transport";
  * @param p {Player} the seat to check
  * @return {bool} true when that player can draw the game, or reported no terminal
  */
-export func canPlay(t as Table, p as Player) {
+export func canPlay(t as Table, p as Player) as bool {
     if ($p.rows <= 0 and $p.cols <= 0) {
         return true;
     }
@@ -1227,7 +1237,7 @@ export func canPlay(t as Table, p as Player) {
  * @param round {int} which game this is, counted from 1, so a client can tell it from the last
  * @return {Table} the table on its final field, everyone placed
  */
-export func startGame(t as Table, room as view.Room, seed as int, round as int) {
+export func startGame(t as Table, room as view.Room, seed as int, round as int) as Table {
     def out as Table init $t;
     def specials as bool init $out.game.specials;
     def lives as int init $out.game.lives;
@@ -1252,7 +1262,7 @@ export func startGame(t as Table, room as view.Room, seed as int, round as int) 
  * @param t {Table} the table
  * @return {list of proto.Seat} one row per seated player
  */
-export func roster(t as Table) {
+export func roster(t as Table) as list of proto.Seat {
     def seats as list of proto.Seat init [];
     for (def p in $t.players) {
         $seats[] = proto.Seat{
@@ -1275,7 +1285,7 @@ export func roster(t as Table) {
  * @param opts {Options} how to run
  * @return {int} a process exit code: 0 for a clean quit, 2 when it could not start
  */
-export func run(opts as Options) {
+export func run(opts as Options) as int {
     if (not os.isTerminal("stdout")) {
         io.eprintf("jsnake: hosting needs a terminal; stdout is not one\n");
         return 2;
@@ -1511,7 +1521,7 @@ func reseatPlayer(t as Table, p as Player, tick as int) {
  * @param t {Table} the table
  * @return {list of Player} the human seats, in order
  */
-export func people(t as Table) {
+export func people(t as Table) as list of Player {
     def out as list of Player init [];
     for (def p in $t.players) {
         if (not isBot($p)) {
@@ -1676,7 +1686,7 @@ export func titleLines(
     banner as string,
     limit as string,
     rows as int,
-    cols as int) {
+    cols as int) as list of string {
     def lines as list of string init [];
     for (def how in TITLE_LAYOUTS) {
         $lines = titleBody($t, $setup, $room, $banner, $limit, $how);
@@ -2024,7 +2034,7 @@ export def const OVER_TITLE as string init "jsnake - game over";
  * @param t {Table} the finished table
  * @return {list of string} the lines to draw
  */
-export func standingsLines(t as Table) {
+export func standingsLines(t as Table) as list of string {
     def out as list of string init [];
     def ranked as list of Player init byScore($t);
     for (def i as int init 0; $i < len($ranked); $i = $i + 1) {

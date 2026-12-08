@@ -129,7 +129,7 @@ export def struct Field {
  * @param g {rules.Game} the game to read
  * @return {Field} the shared view
  */
-export func survey(g as rules.Game) {
+export func survey(g as rules.Game) as Field {
     return Field{taken: rules.bodyCells($g), heads: rules.nextHeads($g)};
 }
 
@@ -149,7 +149,7 @@ export def struct Decision {
  * @param level {string} the candidate level name
  * @return {bool} true for one of `LEVELS`
  */
-export func isLevel(level as string) {
+export func isLevel(level as string) as bool {
     for (def known in LEVELS) {
         if ($known == $level) {
             return true;
@@ -165,7 +165,7 @@ export func isLevel(level as string) {
  * @param level {string} the requested level name
  * @return {string} a level from `LEVELS`
  */
-export func levelOr(level as string) {
+export func levelOr(level as string) as string {
     if (isLevel($level)) {
         return $level;
     }
@@ -184,7 +184,7 @@ export func levelOr(level as string) {
  * @param seed {int} the player's own random state
  * @return {Decision} the direction to take and the next random state
  */
-export func choose(g as rules.Game, id as int, level as string, seed as int) {
+export func choose(g as rules.Game, id as int, level as string, seed as int) as Decision {
     return chooseIn($g, $id, $level, $seed, survey($g));
 }
 
@@ -201,7 +201,12 @@ export func choose(g as rules.Game, id as int, level as string, seed as int) {
  * @param field {Field} this tick's shared view, from `survey`
  * @return {Decision} the direction to take and the next random state
  */
-export func chooseIn(g as rules.Game, id as int, level as string, seed as int, field as Field) {
+export func chooseIn(
+    g as rules.Game,
+    id as int,
+    level as string,
+    seed as int,
+    field as Field) as Decision {
     if (not rules.hasSnake($g, $id)) {
         return Decision{dir: geom.RIGHT, seed: $seed};
     }
@@ -405,7 +410,7 @@ export func openSpace(
     g as rules.Game,
     from as geom.Point,
     taken as map of int to bool,
-    limit as int) {
+    limit as int) as int {
     if (not geom.inBounds($from, $g.width, $g.height) or $limit <= 0) {
         return 0;
     }
@@ -447,6 +452,6 @@ export func openSpace(
  * @param n {int} which computer player this is, from 1
  * @return {string} a name, already short enough for the protocol
  */
-export func nameFor(level as string, n as int) {
+export func nameFor(level as string, n as int) as string {
     return "cpu" + convert.toString($n) + "-" + levelOr($level);
 }

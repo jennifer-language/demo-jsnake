@@ -156,7 +156,7 @@ export def struct Options {
  * network and join it.
  * @return {Options} the default options
  */
-export func defaults() {
+export func defaults() as Options {
     return Options{mode: link.UDP, address: "", name: DEFAULT_NAME, discoverMs: beacon.DISCOVER_MS};
 }
 
@@ -164,7 +164,7 @@ export func defaults() {
  * A seat that has not joined anything yet.
  * @return {Seat} the empty seat
  */
-export func newSeat() {
+export func newSeat() as Seat {
     return Seat{
         id: 0,
         tickMs: 0,
@@ -198,7 +198,7 @@ export func newSeat() {
  * @param line {string} one line from the host
  * @return {Seat} the seat after the message
  */
-export func absorb(s as Seat, line as string) {
+export func absorb(s as Seat, line as string) as Seat {
     def m as proto.Message init proto.decode($line);
     match ($m.kind) {
         when proto.WELCOME { return onWelcome($s, $m); }
@@ -298,7 +298,7 @@ func hostSaid(reason as string) {
  * @param s {Seat} the seat
  * @return {bool} true while in the host's lobby
  */
-export func isWaitingToStart(s as Seat) {
+export func isWaitingToStart(s as Seat) as bool {
     return $s.joined and not $s.playing and not $s.finished;
 }
 
@@ -308,7 +308,7 @@ export func isWaitingToStart(s as Seat) {
  * @param s {Seat} the seat, carrying the host's last lobby snapshot
  * @return {list of string} the lines to draw
  */
-export func lobbyLines(s as Seat) {
+export func lobbyLines(s as Seat) as list of string {
     def out as list of string init [];
     if (not $s.lobby.seen) {
         $out[] = "joined - waiting for the host";
@@ -343,7 +343,7 @@ func seatLine(seat as proto.Seat, me as int) {
  * @param s {Seat} the seat
  * @return {bool} true while the handshake is unfinished
  */
-export func isWaiting(s as Seat) {
+export func isWaiting(s as Seat) as bool {
     return not $s.joined and not $s.finished;
 }
 
@@ -355,7 +355,7 @@ export func isWaiting(s as Seat) {
  * @param stalled {bool} whether nothing has arrived for a while
  * @return {string} a short status note
  */
-export func status(s as Seat, address as string, stalled as bool) {
+export func status(s as Seat, address as string, stalled as bool) as string {
     if ($stalled) {
         return io.sprintf("%s  waiting for host...", $address);
     }
@@ -371,7 +371,7 @@ export func status(s as Seat, address as string, stalled as bool) {
  * @param s {Seat} the seat
  * @return {bool} true when the player is a spectator
  */
-export func isSpectating(s as Seat) {
+export func isSpectating(s as Seat) as bool {
     if (not $s.joined or not rules.hasSnake($s.game, $s.id)) {
         return false;
     }
@@ -386,7 +386,7 @@ export func isSpectating(s as Seat) {
  * @param count {int} how many hosts are listed
  * @return {int} the 1-based choice, or 0
  */
-export func choice(k as screen.Key, count as int) {
+export func choice(k as screen.Key, count as int) as int {
     def d as int init keys.digitValue($k);
     if ($d >= 1 and $d <= $count) {
         return $d;
@@ -400,7 +400,7 @@ export func choice(k as screen.Key, count as int) {
  * @param opts {Options} how to run
  * @return {int} a process exit code: 0 for a clean game, 1 when it could not join
  */
-export func run(opts as Options) {
+export func run(opts as Options) as int {
     if (not os.isTerminal("stdout")) {
         io.eprintf("jsnake: playing needs a terminal; stdout is not one\n");
         return 2;
@@ -615,7 +615,7 @@ export def struct Shown {
  * @param heard {bool} whether any message arrived from the host this pass
  * @return {bool} true when a new frame must be drawn
  */
-export func mustRedraw(last as Shown, now as Shown, heard as bool) {
+export func mustRedraw(last as Shown, now as Shown, heard as bool) as bool {
     return $heard or $now != $last;
 }
 

@@ -260,7 +260,7 @@ export def struct Recipe {
  * @param kind {string} the food kind
  * @return {Recipe} its behaviour
  */
-export func recipeFor(kind as string) {
+export func recipeFor(kind as string) as Recipe {
     match ($kind) {
         when TOADSTOOL {
             return Recipe{
@@ -325,7 +325,7 @@ export func recipeFor(kind as string) {
  * @param kind {string} the candidate kind
  * @return {bool} true for one of `FOOD_KINDS`
  */
-export func isFoodKind(kind as string) {
+export func isFoodKind(kind as string) as bool {
     for (def known in FOOD_KINDS) {
         if ($known == $kind) {
             return true;
@@ -339,7 +339,7 @@ export func isFoodKind(kind as string) {
  * @param kind {string} the candidate kind
  * @return {bool} true for a special kind
  */
-export func isSpecial(kind as string) {
+export func isSpecial(kind as string) as bool {
     return isFoodKind($kind) and $kind != PLAIN;
 }
 
@@ -348,7 +348,7 @@ export func isSpecial(kind as string) {
  * @param cell {geom.Point} where to put it
  * @return {Item} the item
  */
-export func plainFood(cell as geom.Point) {
+export func plainFood(cell as geom.Point) as Item {
     return Item{kind: PLAIN, cell: $cell, life: PERMANENT};
 }
 
@@ -358,7 +358,7 @@ export func plainFood(cell as geom.Point) {
  * @param cell {geom.Point} where to put it
  * @return {Item} the item
  */
-export func foodAt(kind as string, cell as geom.Point) {
+export func foodAt(kind as string, cell as geom.Point) as Item {
     def recipe as Recipe init recipeFor($kind);
     return Item{kind: $recipe.kind, cell: $cell, life: $recipe.life};
 }
@@ -369,7 +369,7 @@ export func foodAt(kind as string, cell as geom.Point) {
  * @param cell {geom.Point} the cell to look at
  * @return {int} the index into `food`, or -1
  */
-export func foodIndexAt(food as list of Item, cell as geom.Point) {
+export func foodIndexAt(food as list of Item, cell as geom.Point) as int {
     for (def i as int init 0; $i < len($food); $i = $i + 1) {
         if (geom.equals($food[$i].cell, $cell)) {
             return $i;
@@ -384,7 +384,7 @@ export func foodIndexAt(food as list of Item, cell as geom.Point) {
  * @param kind {string} the food kind
  * @return {int} how many there are
  */
-export func foodCount(g as Game, kind as string) {
+export func foodCount(g as Game, kind as string) as int {
     def n as int init 0;
     for (def f in $g.food) {
         if ($f.kind == $kind) {
@@ -507,7 +507,7 @@ func maxOf(a as int, b as int) {
  * @param seed {int} the initial generator state; any int, including 0
  * @return {Game} an empty game with no snakes and no food
  */
-export func newGame(width as int, height as int, seed as int) {
+export func newGame(width as int, height as int, seed as int) as Game {
     return Game{
         width: clamp($width, MIN_WIDTH, MAX_WIDTH),
         height: clamp($height, MIN_HEIGHT, MAX_HEIGHT),
@@ -533,7 +533,7 @@ export func newGame(width as int, height as int, seed as int) {
  * @param n {int} the round number, counted by the host from 1
  * @return {Game} the game labelled as that round
  */
-export func withRound(g as Game, n as int) {
+export func withRound(g as Game, n as int) as Game {
     def out as Game init $g;
     $out.round = $n;
     return $out;
@@ -546,7 +546,7 @@ export func withRound(g as Game, n as int) {
  * @param on {bool} true for wrapped edges, false for walls
  * @return {Game} the game with that border rule
  */
-export func withWrap(g as Game, on as bool) {
+export func withWrap(g as Game, on as bool) as Game {
     def out as Game init $g;
     $out.wrap = $on;
     return $out;
@@ -561,7 +561,7 @@ export func withWrap(g as Game, on as bool) {
  * @param dir {string} the direction stepped in
  * @return {geom.Point} the destination, wrapped when the game wraps
  */
-export func destination(g as Game, from as geom.Point, dir as string) {
+export func destination(g as Game, from as geom.Point, dir as string) as geom.Point {
     def ahead as geom.Point init geom.step($from, $dir);
     if ($g.wrap) {
         return geom.wrap($ahead, $g.width, $g.height);
@@ -580,7 +580,7 @@ export func destination(g as Game, from as geom.Point, dir as string) {
  * @param n {int} the lives to hand out, or `UNLIMITED_LIVES`
  * @return {Game} the game with that many lives each
  */
-export func withLives(g as Game, n as int) {
+export func withLives(g as Game, n as int) as Game {
     def out as Game init $g;
     $out.lives = livesOr($n);
     for (def i as int init 0; $i < len($out.snakes); $i = $i + 1) {
@@ -595,7 +595,7 @@ export func withLives(g as Game, n as int) {
  * @param n {int} the requested lives
  * @return {int} a lives setting the rules will honour
  */
-export func livesOr(n as int) {
+export func livesOr(n as int) as int {
     if ($n == UNLIMITED_LIVES) {
         return UNLIMITED_LIVES;
     }
@@ -609,7 +609,7 @@ export func livesOr(n as int) {
  * @param s {Snake} the snake
  * @return {bool} true when the snake still has a life to spend
  */
-export func hasLivesLeft(g as Game, s as Snake) {
+export func hasLivesLeft(g as Game, s as Snake) as bool {
     return $g.lives == UNLIMITED_LIVES or $s.lives > 0;
 }
 
@@ -620,7 +620,7 @@ export func hasLivesLeft(g as Game, s as Snake) {
  * @param s {Snake} the snake
  * @return {bool} true when the player is a spectator
  */
-export func isSpectator(g as Game, s as Snake) {
+export func isSpectator(g as Game, s as Snake) as bool {
     return not $s.alive and not hasLivesLeft($g, $s);
 }
 
@@ -630,7 +630,7 @@ export func isSpectator(g as Game, s as Snake) {
  * @param g {Game} the game
  * @return {int} the number of players with a life left
  */
-export func contenders(g as Game) {
+export func contenders(g as Game) as int {
     def n as int init 0;
     for (def s in $g.snakes) {
         if (hasLivesLeft($g, $s)) {
@@ -646,7 +646,7 @@ export func contenders(g as Game) {
  * @param g {Game} the game
  * @return {bool} true when every player is a spectator
  */
-export func isOver(g as Game) {
+export func isOver(g as Game) as bool {
     return len($g.snakes) > 0 and contenders($g) == 0;
 }
 
@@ -656,7 +656,7 @@ export func isOver(g as Game) {
  * @param g {Game} the game
  * @return {Game} the game with specials disabled
  */
-export func withoutSpecials(g as Game) {
+export func withoutSpecials(g as Game) as Game {
     def out as Game init $g;
     $out.specials = false;
     def kept as list of Item init [];
@@ -687,7 +687,7 @@ func normalizeSeed(seed as int) {
  * @param bound {int} one past the largest value that may be drawn
  * @return {Roll} the drawn value and the next generator state
  */
-export func roll(seed as int, bound as int) {
+export func roll(seed as int, bound as int) as Roll {
     def next as int init ($seed * LCG_MULTIPLIER + LCG_INCREMENT) % LCG_MODULUS;
     if ($bound <= 1) {
         return Roll{seed: $next, value: 0};
@@ -702,7 +702,7 @@ export func roll(seed as int, bound as int) {
  * @param id {int} the player id
  * @return {int} the index into `g.snakes`, or -1
  */
-export func snakeIndex(g as Game, id as int) {
+export func snakeIndex(g as Game, id as int) as int {
     for (def i as int init 0; $i < len($g.snakes); $i = $i + 1) {
         if ($g.snakes[$i].id == $id) {
             return $i;
@@ -717,7 +717,7 @@ export func snakeIndex(g as Game, id as int) {
  * @param id {int} the player id
  * @return {bool} true when the id belongs to a snake in this game
  */
-export func hasSnake(g as Game, id as int) {
+export func hasSnake(g as Game, id as int) as bool {
     return snakeIndex($g, $id) >= 0;
 }
 
@@ -728,7 +728,7 @@ export func hasSnake(g as Game, id as int) {
  * @return {Snake} the snake
  * @throws {Error} kind "value" when no snake has that id - guard with `hasSnake`
  */
-export func snakeById(g as Game, id as int) {
+export func snakeById(g as Game, id as int) as Snake {
     def i as int init snakeIndex($g, $id);
     if ($i < 0) {
         throw Error{
@@ -748,7 +748,7 @@ export func snakeById(g as Game, id as int) {
  * @param g {Game} the game to inspect
  * @return {int} an unused player id
  */
-export func nextId(g as Game) {
+export func nextId(g as Game) as int {
     def candidate as int init 1;
     while (hasSnake($g, $candidate)) {
         $candidate = $candidate + 1;
@@ -766,7 +766,7 @@ export func nextId(g as Game) {
  * @param name {string} the new player's display name
  * @return {Game} the game with the snake on the field
  */
-export func addSnake(g as Game, id as int, name as string) {
+export func addSnake(g as Game, id as int, name as string) as Game {
     if (hasSnake($g, $id)) {
         return $g;
     }
@@ -796,7 +796,7 @@ export func addSnake(g as Game, id as int, name as string) {
  * @param id {int} the player id to drop
  * @return {Game} the game without that snake
  */
-export func removeSnake(g as Game, id as int) {
+export func removeSnake(g as Game, id as int) as Game {
     def idx as int init snakeIndex($g, $id);
     if ($idx < 0) {
         return $g;
@@ -822,7 +822,7 @@ export func removeSnake(g as Game, id as int) {
  * @param dir {string} the requested direction
  * @return {Game} the game with the new heading, or unchanged
  */
-export func setDirection(g as Game, id as int, dir as string) {
+export func setDirection(g as Game, id as int, dir as string) as Game {
     def idx as int init snakeIndex($g, $id);
     if ($idx < 0 or not geom.isDirection($dir)) {
         return $g;
@@ -842,7 +842,7 @@ export func setDirection(g as Game, id as int, dir as string) {
  * @param s {Snake} the snake to read
  * @return {string} the direction of travel
  */
-export func heading(s as Snake) {
+export func heading(s as Snake) as string {
     if (len($s.cells) < 2) {
         return $s.dir;
     }
@@ -860,7 +860,7 @@ export func heading(s as Snake) {
  * @param g {Game} the game to count
  * @return {int} the number of living snakes
  */
-export func aliveCount(g as Game) {
+export func aliveCount(g as Game) as int {
     def n as int init 0;
     for (def s in $g.snakes) {
         if ($s.alive) {
@@ -876,7 +876,7 @@ export func aliveCount(g as Game) {
  * @param g {Game} the game to inspect
  * @return {int} the leading player's id, or 0
  */
-export func leaderId(g as Game) {
+export func leaderId(g as Game) as int {
     def best as int init 0;
     def bestScore as int init -1;
     for (def s in $g.snakes) {
@@ -894,7 +894,7 @@ export func leaderId(g as Game) {
  * @param p {geom.Point} the cell to test
  * @return {bool} true when the cell is taken
  */
-export func isOccupied(g as Game, p as geom.Point) {
+export func isOccupied(g as Game, p as geom.Point) as bool {
     if (foodIndexAt($g.food, $p) >= 0) {
         return true;
     }
@@ -916,7 +916,7 @@ export func isOccupied(g as Game, p as geom.Point) {
  * @param g {Game} the game to read
  * @return {map of int to bool} the occupied cell indices
  */
-export func bodyCells(g as Game) {
+export func bodyCells(g as Game) as map of int to bool {
     def taken as map of int to bool init {};
     for (def s in $g.snakes) {
         if ($s.alive) {
@@ -935,7 +935,7 @@ export func bodyCells(g as Game) {
  * @param g {Game} the game to read
  * @return {map of int to int} player id to the `geom.index` of its next head cell
  */
-export func nextHeads(g as Game) {
+export func nextHeads(g as Game) as map of int to int {
     def heads as map of int to int init {};
     for (def s in $g.snakes) {
         if ($s.alive and len($s.cells) > 0) {
@@ -953,7 +953,7 @@ export func nextHeads(g as Game) {
  * @param g {Game} the game whose field to search
  * @return {Spot} the cell found, whether there was one, and the next seed
  */
-export func freeCell(g as Game) {
+export func freeCell(g as Game) as Spot {
     def area as int init $g.width * $g.height;
     def r as Roll init roll($g.seed, $area);
     for (def n as int init 0; $n < $area; $n = $n + 1) {
@@ -1009,7 +1009,7 @@ func openDirection(g as Game, from as geom.Point) {
  * @param g {Game} the current state
  * @return {Game} the state one tick later
  */
-export func advance(g as Game) {
+export func advance(g as Game) as Game {
     def out as Game init $g;
     $out.tick = $g.tick + 1;
     def heads as list of geom.Point init intendedHeads($out);
@@ -1404,7 +1404,7 @@ func tickRespawns(g as Game, doomed as list of bool) {
  * @param g {Game} the game to size
  * @return {int} the number of plain pieces the field wants
  */
-export func foodTarget(g as Game) {
+export func foodTarget(g as Game) as int {
     return clamp(maxOf(1, aliveCount($g)), 1, MAX_FOOD);
 }
 

@@ -124,7 +124,7 @@ export def const MAX_BUFFER as int init 262144;
  * @param mode {string} the transport, `TCP` or `UDP`
  * @return {int} the maximum field area in cells, or 0 for unlimited
  */
-export func maxFieldArea(mode as string) {
+export func maxFieldArea(mode as string) as int {
     if ($mode == UDP) {
         return MAX_DATAGRAM // proto.STATE_BYTES_PER_CELL;
     }
@@ -268,7 +268,7 @@ func closeQuietly(id as int) {
  * @param mode {string} the candidate transport name
  * @return {bool} true for `TCP` or `UDP`
  */
-export func isTransport(mode as string) {
+export func isTransport(mode as string) as bool {
     return $mode == TCP or $mode == UDP;
 }
 
@@ -279,7 +279,7 @@ export func isTransport(mode as string) {
  * @param id {int} the connection handle id
  * @return {string} the peer tag
  */
-export func connPeer(id as int) {
+export func connPeer(id as int) as string {
     return "c" + convert.toString($id);
 }
 
@@ -296,7 +296,7 @@ export func connPeer(id as int) {
  * @return {Host} the listening host
  * @throws {Error} kind "value" for an unknown transport, or a `net` error when the bind fails
  */
-export func listen(mode as string, port as int) {
+export func listen(mode as string, port as int) as Host {
     if (not isTransport($mode)) {
         throw Error{
             kind: "value",
@@ -345,7 +345,7 @@ export func listen(mode as string, port as int) {
  * @param address {string} an address as `net.address` spells it
  * @return {int} the port, or 0
  */
-export func portOf(address as string) {
+export func portOf(address as string) as int {
     def parts as list of string init strings.split($address, ":");
     if (len($parts) < 2) {
         return 0;
@@ -359,7 +359,7 @@ export func portOf(address as string) {
  * @param address {string} an address as `net.address` spells it
  * @return {string} the host part, or the whole string when there is no port
  */
-export func hostOf(address as string) {
+export func hostOf(address as string) as string {
     def cut as int init lastColon($address);
     if ($cut < 0) {
         return $address;
@@ -384,7 +384,7 @@ func lastColon(s as string) {
  * @param port {int} the port number
  * @return {string} the joined address
  */
-export func address(host as string, port as int) {
+export func address(host as string, port as int) as string {
     return $host + ":" + convert.toString($port);
 }
 
@@ -405,7 +405,7 @@ func geomIntOr(s as string) {
  * @param h {Host} the listening host
  * @return {Batch} the host advanced, the messages that arrived, and the peers that left
  */
-export func poll(h as Host) {
+export func poll(h as Host) as Batch {
     if ($h.mode == UDP) {
         return pollUdp($h);
     }
@@ -495,7 +495,7 @@ func bufferOf(h as Host, peer as string) {
  * @param line {string} the encoded message, without its terminator
  * @return {Host} the host, less the peer when the send failed
  */
-export func send(h as Host, peer as string, line as string) {
+export func send(h as Host, peer as string, line as string) as Host {
     def payload as bytes init encoding.encode("utf-8", proto.wire($line));
     if ($h.mode == UDP) {
         try {
@@ -523,7 +523,7 @@ export func send(h as Host, peer as string, line as string) {
  * @param line {string} the encoded message, without its terminator
  * @return {Host} the host, less any peer whose send failed
  */
-export func sendAll(h as Host, peers as list of string, line as string) {
+export func sendAll(h as Host, peers as list of string, line as string) as Host {
     def out as Host init $h;
     for (def peer in $peers) {
         $out = send($out, $peer, $line);
@@ -539,7 +539,7 @@ export func sendAll(h as Host, peers as list of string, line as string) {
  * @param peer {string} the peer tag to forget
  * @return {Host} the host without that peer
  */
-export func drop(h as Host, peer as string) {
+export func drop(h as Host, peer as string) as Host {
     def out as Host init $h;
     if (maps.has($out.conns, $peer)) {
         closeQuietly($out.conns[$peer]);
@@ -556,7 +556,7 @@ export func drop(h as Host, peer as string) {
  * @param h {Host} the host to shut down
  * @return {null} nothing
  */
-export func close(h as Host) {
+export func close(h as Host) as null {
     for (def peer in $h.conns) {
         closeQuietly($h.conns[$peer]);
     }
@@ -585,7 +585,7 @@ export func close(h as Host) {
  * @return {Client} the connected client
  * @throws {Error} kind "value" for an unknown transport, or a `net` error when the dial fails
  */
-export func dial(mode as string, address as string, timeoutMs as int) {
+export func dial(mode as string, address as string, timeoutMs as int) as Client {
     if (not isTransport($mode)) {
         throw Error{
             kind: "value",
@@ -624,7 +624,7 @@ export func dial(mode as string, address as string, timeoutMs as int) {
  * @param address {string} the address that was attempted, for the message
  * @return {Client} a closed client; `tell` and `listenFor` on it do nothing
  */
-export func closedClient(mode as string, address as string) {
+export func closedClient(mode as string, address as string) as Client {
     return Client{
         mode: $mode,
         udp: net.UDPSocket{id: 0},
@@ -642,7 +642,7 @@ export func closedClient(mode as string, address as string) {
  * @param line {string} the encoded message, without its terminator
  * @return {Client} the client, closed when the send failed
  */
-export func tell(c as Client, line as string) {
+export func tell(c as Client, line as string) as Client {
     if (not $c.open) {
         return $c;
     }
@@ -666,7 +666,7 @@ export func tell(c as Client, line as string) {
  * @param c {Client} the client
  * @return {Inbox} the client advanced, and the lines that arrived
  */
-export func listenFor(c as Client) {
+export func listenFor(c as Client) as Inbox {
     def out as Client init $c;
     def lines as list of string init [];
     if (not $out.open) {
@@ -708,7 +708,7 @@ func readFrom(c as Client) {
  * @param c {Client} the client to close
  * @return {Client} the client, marked closed
  */
-export func hangUp(c as Client) {
+export func hangUp(c as Client) as Client {
     def out as Client init $c;
     $out.open = false;
     try {
@@ -728,7 +728,7 @@ export func hangUp(c as Client) {
  * @param h {Host} the host
  * @return {list of string} the peer tags
  */
-export func peers(h as Host) {
+export func peers(h as Host) as list of string {
     def out as list of string init [];
     for (def peer in $h.conns) {
         $out[] = $peer;

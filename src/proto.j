@@ -289,7 +289,7 @@ func blank(kind as string) {
  * @param raw {string} the name as the player supplied it
  * @return {string} a name safe to encode, never empty
  */
-export func cleanName(raw as string) {
+export func cleanName(raw as string) as string {
     def out as string init "";
     def chars as list of string init strings.chars($raw);
     for (def ch in $chars) {
@@ -333,7 +333,7 @@ func isNameSafe(ch as string) {
  * @param buffer {string} everything received and not yet consumed
  * @return {Frames} the complete lines and the partial remainder
  */
-export func frames(buffer as string) {
+export func frames(buffer as string) as Frames {
     def lines as list of string init [];
     def parts as list of string init strings.split($buffer, LINE_END);
     for (def i as int init 0; $i < len($parts) - 1; $i = $i + 1) {
@@ -351,7 +351,7 @@ export func frames(buffer as string) {
  * @param line {string} the raw line
  * @return {string} the kind, or `BAD` when the line has no recognizable kind
  */
-export func kindOf(line as string) {
+export func kindOf(line as string) as string {
     def parts as list of string init strings.split($line, FIELD_SEPARATOR);
     def head as string init strings.trim($parts[0]);
     if (isKnownKind($head)) {
@@ -387,7 +387,7 @@ func field(parts as list of string, idx as int) {
  * @param cols {int} the client's terminal columns
  * @return {string} the `JOIN` line, without its terminator
  */
-export func encodeJoin(name as string, rows as int, cols as int) {
+export func encodeJoin(name as string, rows as int, cols as int) as string {
     def fields as list of string init [JOIN, VERSION, cleanName($name)];
     $fields[] = convert.toString($rows);
     $fields[] = convert.toString($cols);
@@ -402,7 +402,7 @@ export func encodeJoin(name as string, rows as int, cols as int) {
  * @param tickMs {int} the host's tick period in milliseconds
  * @return {string} the `WELCOME` line, without its terminator
  */
-export func encodeWelcome(id as int, width as int, height as int, tickMs as int) {
+export func encodeWelcome(id as int, width as int, height as int, tickMs as int) as string {
     return join([
         WELCOME,
         convert.toString($id),
@@ -417,7 +417,7 @@ export func encodeWelcome(id as int, width as int, height as int, tickMs as int)
  * @param reason {string} a short human-readable reason
  * @return {string} the `DENY` line, without its terminator
  */
-export func encodeDeny(reason as string) {
+export func encodeDeny(reason as string) as string {
     return join([DENY, oneLine($reason)]);
 }
 
@@ -427,7 +427,7 @@ export func encodeDeny(reason as string) {
  * @param dir {string} the requested direction, a `geom` direction
  * @return {string} the `DIR` line, without its terminator
  */
-export func encodeDir(id as int, dir as string) {
+export func encodeDir(id as int, dir as string) as string {
     return join([DIR, convert.toString($id), $dir]);
 }
 
@@ -436,7 +436,7 @@ export func encodeDir(id as int, dir as string) {
  * @param id {int} the departing player's id
  * @return {string} the `QUIT` line, without its terminator
  */
-export func encodeQuit(id as int) {
+export func encodeQuit(id as int) as string {
     return join([QUIT, convert.toString($id)]);
 }
 
@@ -445,7 +445,7 @@ export func encodeQuit(id as int) {
  * @param id {int} the player id still present
  * @return {string} the `PING` line, without its terminator
  */
-export func encodePing(id as int) {
+export func encodePing(id as int) as string {
     return join([PING, convert.toString($id)]);
 }
 
@@ -454,7 +454,7 @@ export func encodePing(id as int) {
  * @param reason {string} a short human-readable reason
  * @return {string} the `BYE` line, without its terminator
  */
-export func encodeBye(reason as string) {
+export func encodeBye(reason as string) as string {
     return join([BYE, oneLine($reason)]);
 }
 
@@ -462,7 +462,7 @@ export func encodeBye(reason as string) {
  * Encode a discovery query, the datagram a client broadcasts to find hosts.
  * @return {string} the `QUERY` line, without its terminator
  */
-export func encodeQuery() {
+export func encodeQuery() as string {
     return join([QUERY, VERSION]);
 }
 
@@ -480,7 +480,7 @@ export func encodeOffer(
     mode as string,
     name as string,
     players as int,
-    capacity as int) {
+    capacity as int) as string {
     return join([
         OFFER,
         VERSION,
@@ -508,7 +508,7 @@ export func encodeLobby(
     tickMs as int,
     capacity as int,
     seats as list of Seat,
-    round as int) {
+    round as int) as string {
     return join([
         LOBBY,
         convert.toString($width),
@@ -586,7 +586,7 @@ func decodeLobby(parts as list of string) {
  * @param g {rules.Game} the state to send
  * @return {string} the `STATE` line, without its terminator
  */
-export func encodeState(g as rules.Game) {
+export func encodeState(g as rules.Game) as string {
     return join([
         STATE,
         convert.toString($g.tick),
@@ -714,7 +714,7 @@ func oneLine(s as string) {
  * @param line {string} the raw line, with or without its terminator
  * @return {Message} the decoded message
  */
-export func decode(line as string) {
+export func decode(line as string) as Message {
     def trimmed as string init strings.trim($line);
     def parts as list of string init strings.split($trimmed, FIELD_SEPARATOR);
     def kind as string init strings.trim(field($parts, 0));
@@ -872,6 +872,6 @@ func decodeSnakes(text as string) {
  * @param line {string} the encoded message
  * @return {string} the message plus its terminator
  */
-export func wire(line as string) {
+export func wire(line as string) as string {
     return $line + LINE_END;
 }

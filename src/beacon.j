@@ -136,7 +136,7 @@ export func announceOn(
     gamePort as int,
     mode as string,
     name as string,
-    capacity as int) {
+    capacity as int) as Responder {
     def sock as net.UDPSocket init net.listenUDP(":" + convert.toString($port));
     return Responder{
         sock: $sock,
@@ -161,7 +161,11 @@ export func announceOn(
  * @return {Responder} the running responder
  * @throws {Error} a `net` error when the discovery port is already taken
  */
-export func announce(gamePort as int, mode as string, name as string, capacity as int) {
+export func announce(
+    gamePort as int,
+    mode as string,
+    name as string,
+    capacity as int) as Responder {
     return announceOn(DISCOVERY_PORT, $gamePort, $mode, $name, $capacity);
 }
 
@@ -175,7 +179,7 @@ export func announce(gamePort as int, mode as string, name as string, capacity a
  * @param players {int} how many players are connected at this moment
  * @return {int} how many queries were answered
  */
-export func serve(r as Responder, players as int) {
+export func serve(r as Responder, players as int) as int {
     def answered as int init 0;
     def offer as string init proto.encodeOffer(
         $r.gamePort,
@@ -240,7 +244,7 @@ func sendQuietly(sock as net.UDPSocket, peer as string, payload as bytes) {
  * @param r {Responder} the responder to shut down
  * @return {null} nothing
  */
-export func stop(r as Responder) {
+export func stop(r as Responder) as null {
     try {
         net.close($r.sock);
     } catch (e) {
@@ -266,7 +270,7 @@ export func stop(r as Responder) {
  * @param timeoutMs {int} how long to listen for answers, in milliseconds
  * @return {list of Found} the hosts that answered, in the order they answered
  */
-export func discoverOn(port as int, timeoutMs as int) {
+export func discoverOn(port as int, timeoutMs as int) as list of Found {
     def sock as net.UDPSocket init net.listenUDP(":0");
     defer closeQuietly($sock);
     enableBroadcast($sock);
@@ -281,7 +285,7 @@ export func discoverOn(port as int, timeoutMs as int) {
  * @param timeoutMs {int} how long to listen for answers, in milliseconds
  * @return {list of Found} the hosts that answered
  */
-export func discover(timeoutMs as int) {
+export func discover(timeoutMs as int) as list of Found {
     return discoverOn(DISCOVERY_PORT, $timeoutMs);
 }
 
@@ -329,7 +333,7 @@ func absorb(found as list of Found, d as net.Datagram) {
  * @param seenAt {string} the `"host:port"` the answer arrived from
  * @return {Found} the host description
  */
-export func fromOffer(m as proto.Message, seenAt as string) {
+export func fromOffer(m as proto.Message, seenAt as string) as Found {
     return Found{
         name: $m.name,
         address: link.address(link.hostOf($seenAt), $m.port),
@@ -347,7 +351,7 @@ export func fromOffer(m as proto.Message, seenAt as string) {
  * @param extra {Found} a newly seen host
  * @return {list of Found} the list, with `extra` added at most once
  */
-export func merge(found as list of Found, extra as Found) {
+export func merge(found as list of Found, extra as Found) as list of Found {
     for (def f in $found) {
         if ($f.address == $extra.address) {
             return $found;
@@ -365,7 +369,7 @@ export func merge(found as list of Found, extra as Found) {
  * @param f {Found} the host
  * @return {bool} true when the host looks joinable
  */
-export func hasRoom(f as Found) {
+export func hasRoom(f as Found) as bool {
     return $f.capacity <= 0 or $f.players < $f.capacity;
 }
 
@@ -374,7 +378,7 @@ export func hasRoom(f as Found) {
  * @param f {Found} the host to describe
  * @return {string} a single line, no terminator
  */
-export func describe(f as Found) {
+export func describe(f as Found) as string {
     return io.sprintf(
         "%s|pad=14 %s|pad=4 %d/%d  %s",
         $f.name,

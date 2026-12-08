@@ -38,7 +38,7 @@ export def const NONE as string init "none";
  * @param k {screen.Key} the key pressed
  * @return {string} a `geom` direction, or ""
  */
-export func directionOf(k as screen.Key) {
+export func directionOf(k as screen.Key) as string {
     match ($k.name) {
         when "up" { return geom.UP; }
         when "down" { return geom.DOWN; }
@@ -109,7 +109,7 @@ func escapeLabelFor(needsTwo as bool) {
  * @param k {screen.Key} the key pressed
  * @return {bool} true when the player wants out of this screen
  */
-export func isBack(k as screen.Key) {
+export func isBack(k as screen.Key) as bool {
     return $k.name == "escape";
 }
 
@@ -129,7 +129,7 @@ export func isBack(k as screen.Key) {
  * @param k {screen.Key} the key pressed
  * @return {bool} true when the program should stop
  */
-export func isAbort(k as screen.Key) {
+export func isAbort(k as screen.Key) as bool {
     return $k.name == "ctrl-c" or $k.name == "eof";
 }
 
@@ -138,7 +138,7 @@ export func isAbort(k as screen.Key) {
  * @param k {screen.Key} the key pressed
  * @return {bool} true when the player wants another look
  */
-export func isRefresh(k as screen.Key) {
+export func isRefresh(k as screen.Key) as bool {
     return $k.name == "f5" or isChar($k, "r") or isChar($k, "R");
 }
 
@@ -147,7 +147,7 @@ export func isRefresh(k as screen.Key) {
  * @param k {screen.Key} the key pressed
  * @return {bool} true when the player said yes
  */
-export func isConfirm(k as screen.Key) {
+export func isConfirm(k as screen.Key) as bool {
     return $k.name == "enter" or isChar($k, " ");
 }
 
@@ -157,7 +157,7 @@ export func isConfirm(k as screen.Key) {
  * @param k {screen.Key} the key polled
  * @return {bool} true when nothing was pressed
  */
-export func isNothing(k as screen.Key) {
+export func isNothing(k as screen.Key) as bool {
     return $k.name == NONE or $k.name == "unknown";
 }
 
@@ -168,7 +168,7 @@ export func isNothing(k as screen.Key) {
  * @param k {screen.Key} the key pressed
  * @return {int} the digit pressed, or 0
  */
-export func digitValue(k as screen.Key) {
+export func digitValue(k as screen.Key) as int {
     if ($k.name != "char") {
         return 0;
     }

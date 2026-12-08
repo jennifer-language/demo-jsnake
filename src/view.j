@@ -87,7 +87,7 @@ export def const FOOD_COLOR as string init "red";
  * @param kind {string} the food kind, one of `rules.FOOD_KINDS`
  * @return {string} a one-column glyph
  */
-export func foodGlyph(kind as string) {
+export func foodGlyph(kind as string) as string {
     match ($kind) {
         when rules.TOADSTOOL { return "!"; }
         when rules.GHOST { return "G"; }
@@ -102,7 +102,7 @@ export func foodGlyph(kind as string) {
  * @param kind {string} the food kind
  * @return {string} a colour name the `screen` module knows
  */
-export func foodColor(kind as string) {
+export func foodColor(kind as string) as string {
     match ($kind) {
         when rules.TOADSTOOL { return "green"; }
         when rules.GHOST { return "white"; }
@@ -222,7 +222,7 @@ export def struct Fit {
  * @param specials {bool} whether the food key line will be shown
  * @return {Room} the largest field that fits
  */
-export func maxField(rows as int, cols as int, players as int, specials as bool) {
+export func maxField(rows as int, cols as int, players as int, specials as bool) as Room {
     def spare as int init CHROME_ROWS + atLeast($players, 1) + keyRows($specials);
     return Room{
         width: clamp(usable($cols, FALLBACK_COLS) - 2, rules.MIN_WIDTH, rules.MAX_WIDTH),
@@ -241,7 +241,7 @@ export func maxField(rows as int, cols as int, players as int, specials as bool)
  * @param specials {bool} whether the food key line will be shown
  * @return {bool} true when a playable field fits
  */
-export func canShow(rows as int, cols as int, players as int, specials as bool) {
+export func canShow(rows as int, cols as int, players as int, specials as bool) as bool {
     def room as Room init maxField($rows, $cols, $players, $specials);
     def g as rules.Game init rules.newGame($room.width, $room.height, 1);
     if (not $specials) {
@@ -266,7 +266,7 @@ export func canShow(rows as int, cols as int, players as int, specials as bool) 
  * @param maxArea {int} the most cells the transport can describe, or 0 for no limit
  * @return {Room} a room of at most `maxArea` cells
  */
-export func withinArea(room as Room, maxArea as int) {
+export func withinArea(room as Room, maxArea as int) as Room {
     if ($maxArea <= 0 or $room.width * $room.height <= $maxArea) {
         return $room;
     }
@@ -284,7 +284,7 @@ export func withinArea(room as Room, maxArea as int) {
  * @param b {Room} another player's largest field
  * @return {Room} the largest field both can show
  */
-export func smaller(a as Room, b as Room) {
+export func smaller(a as Room, b as Room) as Room {
     return Room{width: minOf($a.width, $b.width), height: minOf($a.height, $b.height)};
 }
 
@@ -323,7 +323,7 @@ func minOf(a as int, b as int) {
  * @param id {int} the player id
  * @return {string} a one-column glyph
  */
-export func glyphFor(id as int) {
+export func glyphFor(id as int) as string {
     return BODY_GLYPHS[paletteIndex($id, len(BODY_GLYPHS))];
 }
 
@@ -332,7 +332,7 @@ export func glyphFor(id as int) {
  * @param id {int} the player id
  * @return {string} a colour name the `screen` module knows
  */
-export func colorFor(id as int) {
+export func colorFor(id as int) as string {
     return BODY_COLORS[paletteIndex($id, len(BODY_COLORS))];
 }
 
@@ -351,7 +351,7 @@ func paletteIndex(id as int, size as int) {
  * @param cols {int} the terminal's columns
  * @return {Fit} the required size and whether it is met
  */
-export func fit(g as rules.Game, rows as int, cols as int) {
+export func fit(g as rules.Game, rows as int, cols as int) as Fit {
     def needRows as int init $g.height + len($g.snakes) + CHROME_ROWS + legendRows($g);
     def needCols as int init $g.width + 2;
     if ($needCols < MIN_COLS) {
@@ -385,7 +385,12 @@ func keyRows(specials as bool) {
  * @param cols {int} the terminal's columns
  * @return {screen.Buffer} the frame, ready for `screen.render` or `screen.diff`
  */
-export func render(g as rules.Game, myId as int, status as string, rows as int, cols as int) {
+export func render(
+    g as rules.Game,
+    myId as int,
+    status as string,
+    rows as int,
+    cols as int) as screen.Buffer {
     return renderWith($g, $myId, $status, $rows, $cols, HOST_KEYS);
 }
 
@@ -409,7 +414,7 @@ export func renderWith(
     status as string,
     rows as int,
     cols as int,
-    legend as string) {
+    legend as string) as screen.Buffer {
     return renderOn(blankFor(screen.newScreen(1, 1), $rows, $cols), $g, $myId, $status, $legend);
 }
 
@@ -433,7 +438,7 @@ export func renderOn(
     g as rules.Game,
     myId as int,
     status as string,
-    legend as string) {
+    legend as string) as screen.Buffer {
     return draw($blank, $g, $myId, $status, $legend);
 }
 
@@ -453,7 +458,7 @@ export func renderOn(
  * @param cols {int} the terminal's columns
  * @return {screen.Buffer} a blank frame of the usable size
  */
-export func blankFor(cached as screen.Buffer, rows as int, cols as int) {
+export func blankFor(cached as screen.Buffer, rows as int, cols as int) as screen.Buffer {
     def high as int init usable($rows, FALLBACK_ROWS);
     def wide as int init usable($cols, FALLBACK_COLS);
     if ($cached.rows == $high and $cached.cols == $wide) {
@@ -514,7 +519,7 @@ func draw(
  * it - there is no point explaining a toadstool to a table that will never see one.
  * @return {string} the legend line, no terminator
  */
-export func foodLegend() {
+export func foodLegend() as string {
     return io.sprintf(
         "%s food  %s candy +3  %s veg -3  %s toadstool!  %s ghost",
         FOOD_GLYPH,
@@ -639,7 +644,7 @@ func drawScores(buf as screen.Buffer, g as rules.Game, myId as int) {
  * @param leading {bool} whether this snake has the highest score
  * @return {string} the row text, no terminator
  */
-export func scoreLine(s as rules.Snake, mine as bool, leading as bool) {
+export func scoreLine(s as rules.Snake, mine as bool, leading as bool) as string {
     return scoreRow($s, $mine, $leading, rules.UNLIMITED_LIVES);
 }
 
@@ -653,7 +658,7 @@ export func scoreLine(s as rules.Snake, mine as bool, leading as bool) {
  * @param lives {int} the game's lives setting, or `rules.UNLIMITED_LIVES`
  * @return {string} the row text, no terminator
  */
-export func scoreRow(s as rules.Snake, mine as bool, leading as bool, lives as int) {
+export func scoreRow(s as rules.Snake, mine as bool, leading as bool, lives as int) as string {
     def marker as string init " ";
     if ($mine) {
         $marker = YOU_MARKER;
@@ -722,7 +727,11 @@ func state(s as rules.Snake, lives as int) {
  * @param cols {int} the terminal's columns
  * @return {screen.Buffer} the frame
  */
-export func message(title as string, lines as list of string, rows as int, cols as int) {
+export func message(
+    title as string,
+    lines as list of string,
+    rows as int,
+    cols as int) as screen.Buffer {
     def high as int init usable($rows, FALLBACK_ROWS);
     def wide as int init usable($cols, FALLBACK_COLS);
     def buf as screen.Buffer init screen.newScreen($high, $wide);
@@ -804,7 +813,7 @@ export def const CURSOR_MARKER as string init ">";
  * @param selected {bool} whether the cursor is on this row
  * @return {string} the row text, no terminator
  */
-export func menuRow(label as string, value as string, selected as bool) {
+export func menuRow(label as string, value as string, selected as bool) as string {
     def marker as string init " ";
     if ($selected) {
         $marker = CURSOR_MARKER;
@@ -819,7 +828,7 @@ export func menuRow(label as string, value as string, selected as bool) {
  * @param entries {list of string} one description per host, as `beacon.describe` makes them
  * @return {list of string} the numbered body lines, with a prompt
  */
-export func menuLines(entries as list of string) {
+export func menuLines(entries as list of string) as list of string {
     def out as list of string init [];
     if (len($entries) == 0) {
         $out[] = "no games found on this network";

@@ -122,7 +122,7 @@ export def struct Plan {
  * @param argv {list of string} the command line, script path first
  * @return {Plan} what to do, or the text to print instead
  */
-export func parse(argv as list of string) {
+export func parse(argv as list of string) as Plan {
     def p as args.Parser init grammar();
     def r as args.Result init args.Result{
         command: "",
@@ -399,7 +399,7 @@ func atLeast(v as int, lo as int) {
  * @param argv {list of string} the command line, script path first (`os.ARGS`)
  * @return {int} the process exit code
  */
-export func main(argv as list of string) {
+export func main(argv as list of string) as int {
     def plan as Plan init parse($argv);
     if (len($plan.text) > 0) {
         return report($plan);
