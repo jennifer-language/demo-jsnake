@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.28.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * What this build is: the version, and where it came from.
@@ -25,7 +25,7 @@
  * (`1.2.0+7.gd754881`). Build metadata is ignored when versions are compared, so a dev
  * build never sorts above the release it came after.
  */
-export def const VERSION as string init "0.2.0";
+export def const VERSION as string init "0.3.0";
 
 /**
  * The commit this build was cut from, short form, or `"unknown"` outside a checkout.

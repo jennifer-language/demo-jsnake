@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
-# pragma-jennifer-version: >=0.28.0
+# pragma-jennifer-version: >=0.29.0
 # pragma-jennifer-capability: net
 
 /**
@@ -465,7 +465,7 @@ func pollTcp(h as Host) {
 # table. Non-blocking: only what is already queued is collected.
 func accepted(h as Host) {
     def out as Host init $h;
-    while (channel.len($out.arrivals) > 0) {
+    while (channel.size($out.arrivals) > 0) {
         def conn as net.Conn init channel.recv($out.arrivals);
         def peer as string init connPeer($conn.id);
         $out.conns[$peer] = $conn.id;

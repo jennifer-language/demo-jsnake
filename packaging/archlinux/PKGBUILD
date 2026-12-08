@@ -8,19 +8,19 @@
 # runtime tree. `arch=('any')` accordingly.
 
 pkgname=jsnake
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Multiplayer snake game for Linux console, written in Jennifer, over UDP/TCP, with UDP discovery, CPU opponents, special food.'
 arch=('any')
 url='https://github.com/jennifer-language/demo-jsnake'
 license=('LGPL-3.0-only')
 
-# Unversioned on purpose. jsnake needs `jennifer >= 0.28.0` and says so in its own
+# Unversioned on purpose. jsnake needs `jennifer >= 0.29.0` and says so in its own
 # `[engines]`, but `jennifer-bin` and `jennifer-git` both declare a bare
-# `provides=('jennifer')` with no version attached, so `jennifer>=0.28.0` here
+# `provides=('jennifer')` with no version attached, so `jennifer>=0.29.0` here
 # would be *unsatisfiable* rather than merely unmet and pacman would refuse the
 # package outright. The floor is still enforced, one layer down: every jsnake
-# source file carries `# pragma-jennifer-version: >=0.28.0` and the interpreter
+# source file carries `# pragma-jennifer-version: >=0.29.0` and the interpreter
 # checks it at read time. Add the version back here as soon as the interpreter
 # packages advertise `provides=("jennifer=$pkgver")`.
 #

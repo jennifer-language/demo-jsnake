@@ -1,6 +1,6 @@
 [package]
 name = "jsnake"
-version = "0.2.0"
+version = "0.3.0"
 description = "Multiplayer snake game for Linux console, written in Jennifer, over UDP/TCP, with UDP discovery, CPU opponents, special food."
 license = "LGPL-3.0-only"
 authors = ["mplx <jennifer@mplx.dev>"]
@@ -13,9 +13,9 @@ deck = "https://raw.githubusercontent.com/jennifer-language/demo-jsnake/main/dec
 homepage = "https://github.com/jennifer-language/demo-jsnake"
 
 [engines]
-jennifer = ">=0.28.0"
+jennifer = ">=0.29.0"
 
 [decks]
 
 [provides]
-jsnake = "0.2.0"
+jsnake = "0.3.0"
