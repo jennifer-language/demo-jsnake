@@ -223,7 +223,8 @@ export def struct Options {
     specials as bool,
     lobby as bool,
     lives as int,
-    wrap as bool
+    wrap as bool,
+    blocks as bool
 };
 
 /**
@@ -249,7 +250,8 @@ export func defaults() as Options {
         specials: true,
         lobby: true,
         lives: rules.DEFAULT_LIVES,
-        wrap: false
+        wrap: false,
+        blocks: false
     };
 }
 
@@ -1983,7 +1985,7 @@ func loop(
             $net = link.sendAll($net, audience($table), stateLine($table));
             def size as term.Size init screenSize();
             $blank = view.blankFor($blank, $size.rows, $size.cols);
-            $frame = paint($frame, $blank, $table, banner($table, $banner));
+            $frame = paint($frame, $blank, $table, banner($table, $banner), $opts.blocks);
         }
         # A finished game stops being a game. Ticking an empty field for ever with
         # GAME OVER in the corner leaves a host with nothing to do but kill the program,
@@ -2153,13 +2155,19 @@ func deliver(wire as link.Host, r as Reaction) {
 }
 
 # paint draws the next frame on `blank` and writes only what changed since the last one.
-func paint(previous as screen.Buffer, blank as screen.Buffer, t as Table, note as string) {
+func paint(
+    previous as screen.Buffer,
+    blank as screen.Buffer,
+    t as Table,
+    note as string,
+    blocks as bool) {
     def frame as screen.Buffer init view.renderOn(
         $blank,
         $t.game,
         localId($t),
         $note,
-        view.HOST_KEYS);
+        view.HOST_KEYS,
+        $blocks);
     io.printf("%s", screen.diff($previous, $frame));
     return $frame;
 }

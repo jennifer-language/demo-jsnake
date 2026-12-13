@@ -148,7 +148,8 @@ export def struct Options {
     mode as string,
     address as string,
     name as string,
-    discoverMs as int
+    discoverMs as int,
+    blocks as bool
 };
 
 /**
@@ -157,7 +158,13 @@ export def struct Options {
  * @return {Options} the default options
  */
 export func defaults() as Options {
-    return Options{mode: link.UDP, address: "", name: DEFAULT_NAME, discoverMs: beacon.DISCOVER_MS};
+    return Options{
+        mode: link.UDP,
+        address: "",
+        name: DEFAULT_NAME,
+        discoverMs: beacon.DISCOVER_MS,
+        blocks: false
+    };
 }
 
 /**
@@ -516,7 +523,7 @@ func play(opts as Options, target as Target, input as screen.Input) {
         screen.waitKey($input);
         return 1;
     }
-    return session($wire, $seat, $target.address, $input);
+    return session($wire, $seat, $target.address, $input, $opts.blocks);
 }
 
 # connect dials the host, turning a refused connection into a closed client
@@ -620,7 +627,12 @@ export func mustRedraw(last as Shown, now as Shown, heard as bool) as bool {
 }
 
 # session is the guest's main pass: keys out, state in, draw, keepalive.
-func session(start as link.Client, seat as Seat, address as string, input as screen.Input) {
+func session(
+    start as link.Client,
+    seat as Seat,
+    address as string,
+    input as screen.Input,
+    blocks as bool) {
     def wire as link.Client init $start;
     def out as Seat init $seat;
     def frame as screen.Buffer init screen.newScreen(1, 1);
@@ -678,7 +690,7 @@ func session(start as link.Client, seat as Seat, address as string, input as scr
                 $frame = waitingFrame($frame, $out, $size);
             } else {
                 $blank = view.blankFor($blank, $size.rows, $size.cols);
-                $frame = draw($frame, $blank, $out, $address, $now.stalled);
+                $frame = draw($frame, $blank, $out, $address, $now.stalled, $blocks);
             }
             $shown = $now;
         }
@@ -701,13 +713,15 @@ func draw(
     blank as screen.Buffer,
     s as Seat,
     address as string,
-    stalled as bool) {
+    stalled as bool,
+    blocks as bool) {
     def frame as screen.Buffer init view.renderOn(
         $blank,
         $s.game,
         $s.id,
         status($s, $address, $stalled),
-        view.GUEST_KEYS);
+        view.GUEST_KEYS,
+        $blocks);
     io.printf("%s", screen.diff($previous, $frame));
     return $frame;
 }

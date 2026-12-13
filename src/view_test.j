@@ -171,6 +171,92 @@ func testRenderDrawsTheBodyBehindTheHead() {
     testing.assertEqual(seen($buf, FIELD_X + 3, FIELD_Y + 3), glyphFor(1));
 }
 
+# --- --blocks ----------------------------------------------------------------
+
+# bodyRow is the glyphs bodyGlyph gives a snake of `body` body cells, neck first.
+func bodyRow(body as int, ghost as bool) {
+    def out as string init "";
+    for (def j in 0..$body) {
+        $out = $out + bodyGlyph(1, $j, $body, $ghost, true);
+    }
+    return $out;
+}
+
+func testBlocksCutTheBodyIntoFourShadedQuarters() {
+    testing.assertEqual(bodyRow(16, false), "████▓▓▓▓▒▒▒▒░░░░");
+    testing.assertEqual(bodyRow(8, false), "██▓▓▒▒░░");
+    testing.assertEqual(bodyRow(6, false), "██▓▒▒░");
+}
+
+func testAShortSnakeStopsShadingWhereItsBodyEnds() {
+    testing.assertEqual(bodyRow(3, false), "█▓▒");
+    testing.assertEqual(bodyRow(1, false), "█");
+}
+
+func testAGhostingSnakeIsPaleAllOver() {
+    testing.assertEqual(bodyRow(8, true), "░░░░░░░░");
+}
+
+func testWithoutBlocksTheBodyKeepsItsLetter() {
+    for (def id in 1..9) {
+        testing.assertEqual(bodyGlyph($id, 0, 4, false, false), glyphFor($id));
+        testing.assertEqual(bodyGlyph($id, 3, 4, true, false), glyphFor($id));
+    }
+}
+
+# An id outside the palette shares a colour with a real player, so only its letter
+# tells them apart.
+func testAnIdOutsideThePaletteKeepsItsLetterUnderBlocks() {
+    testing.assertEqual(
+        bodyGlyph(len(BODY_COLORS) + 1, 0, 4, false, true),
+        glyphFor(len(BODY_COLORS) + 1));
+    testing.assertEqual(bodyGlyph(0, 0, 4, false, true), glyphFor(0));
+    testing.assertEqual(bodyGlyph(-3, 0, 4, true, true), glyphFor(-3));
+}
+
+func testEveryShadeIsOneColumnAndLooksLikeNothingElse() {
+    for (def shade in BLOCK_SHADES) {
+        testing.assertEqual(len($shade), 1);
+        testing.assertNotEqual($shade, HEAD_GLYPH);
+        testing.assertFalse(lists.contains(BODY_GLYPHS, $shade));
+        for (def kind in rules.FOOD_KINDS) {
+            testing.assertNotEqual($shade, foodGlyph($kind));
+        }
+    }
+}
+
+func testRenderOnWithBlocksShadesTheField() {
+    def g as rules.Game init staged();
+    $g.snakes[0].cells = [
+        geom.at(9, 3),
+        geom.at(8, 3),
+        geom.at(7, 3),
+        geom.at(6, 3),
+        geom.at(5, 3)
+    ];
+    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
+    def buf as screen.Buffer init renderOn($blank, $g, 1, "ok", HOST_KEYS, true);
+    def drawn as string init "";
+    for (def x in 5..10) {
+        $drawn = $drawn + seen($buf, FIELD_X + $x, FIELD_Y + 3);
+    }
+    testing.assertEqual($drawn, "░▒▓█" + HEAD_GLYPH);
+    testing.assertContains(row($buf, $g.height + 3), "█ ada");
+    def plain as screen.Buffer init renderOn($blank, $g, 1, "ok", HOST_KEYS, false);
+    testing.assertEqual(seen($plain, FIELD_X + 8, FIELD_Y + 3), glyphFor(1));
+    testing.assertContains(row($plain, $g.height + 3), glyphFor(1) + " ada");
+}
+
+func testRenderOnWithBlocksDrawsAGhostPale() {
+    def g as rules.Game init staged();
+    $g.snakes[0].ghost = 5;
+    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
+    def buf as screen.Buffer init renderOn($blank, $g, 1, "ok", HOST_KEYS, true);
+    testing.assertEqual(seen($buf, FIELD_X + 4, FIELD_Y + 3), GHOST_SHADE);
+    testing.assertEqual(seen($buf, FIELD_X + 3, FIELD_Y + 3), GHOST_SHADE);
+    testing.assertEqual(seen($buf, FIELD_X + 5, FIELD_Y + 3), HEAD_GLYPH);
+}
+
 func testRenderLeavesEmptyCellsEmpty() {
     def buf as screen.Buffer init render(staged(), 1, "ok", 24, 80);
     testing.assertEqual(seen($buf, FIELD_X + 10, FIELD_Y + 1), " ");
@@ -1028,10 +1114,10 @@ func testRenderOnABlankFrameDrawsExactlyWhatRenderDraws() {
     # cannot disagree.
     def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
     testing.assertEqual(
-        renderOn($blank, staged(), 1, "ok", HOST_KEYS),
+        renderOn($blank, staged(), 1, "ok", HOST_KEYS, false),
         render(staged(), 1, "ok", 24, 80));
     testing.assertEqual(
-        renderOn($blank, staged(), 2, "ok", GUEST_KEYS),
+        renderOn($blank, staged(), 2, "ok", GUEST_KEYS, false),
         renderWith(staged(), 2, "ok", 24, 80, GUEST_KEYS));
 }
 
@@ -1040,10 +1126,10 @@ func testOneBlankFrameServesFrameAfterFrame() {
     # the same blank has to come out as if it were the first.
     def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
     def g as rules.Game init staged();
-    renderOn($blank, $g, 1, "first", HOST_KEYS);
+    renderOn($blank, $g, 1, "first", HOST_KEYS, false);
     def later as rules.Game init rules.advance($g);
     testing.assertEqual(
-        renderOn($blank, $later, 1, "second", HOST_KEYS),
+        renderOn($blank, $later, 1, "second", HOST_KEYS, false),
         render($later, 1, "second", 24, 80));
     testing.assertEqual($blank, screen.newScreen(24, 80));
 }
@@ -1051,7 +1137,9 @@ func testOneBlankFrameServesFrameAfterFrame() {
 func testATooSmallTerminalStillGetsItsExplanationThroughRenderOn() {
     def g as rules.Game init rules.newGame(60, 30, 1);
     def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 10, 40);
-    testing.assertEqual(renderOn($blank, $g, 1, "ok", HOST_KEYS), render($g, 1, "ok", 10, 40));
+    testing.assertEqual(
+        renderOn($blank, $g, 1, "ok", HOST_KEYS, false),
+        render($g, 1, "ok", 10, 40));
 }
 
 func testBlankForKeepsItsFrameUntilTheTerminalIsResized() {
@@ -1070,6 +1158,6 @@ func testBlankForGivesAnUnknownSizeTheSameFallbackAsRender() {
     testing.assertEqual($blank.rows, FALLBACK_ROWS);
     testing.assertEqual($blank.cols, FALLBACK_COLS);
     testing.assertEqual(
-        renderOn($blank, staged(), 1, "ok", HOST_KEYS),
+        renderOn($blank, staged(), 1, "ok", HOST_KEYS, false),
         render(staged(), 1, "ok", 0, 0));
 }

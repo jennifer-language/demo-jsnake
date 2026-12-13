@@ -195,6 +195,7 @@ func hostGrammar() {
     $p = args.boolFlag($p, "now", "", "skip the title screen and start at once");
     $p = args.intFlag($p, "seed", "", 0, "random seed; 0 picks one from the clock");
     $p = args.boolFlag($p, "watch", "", "referee only, do not play yourself");
+    $p = withBlocksFlag($p);
     return args.boolFlag($p, "private", "", "do not answer discovery broadcasts");
 }
 
@@ -203,6 +204,7 @@ func joinGrammar() {
     $p = args.flag($p, "host", "H", "", "host address as ip:port; omit to go looking");
     $p = args.flag($p, "mode", "m", link.UDP, "transport when --host is given");
     $p = args.flag($p, "name", "n", guest.DEFAULT_NAME, "your name, shown to others");
+    $p = withBlocksFlag($p);
     return args.intFlag(
         $p,
         "timeout",
@@ -218,6 +220,7 @@ func soloGrammar() {
     $p = withLivesFlag($p);
     $p = args.boolFlag($p, "plain", "", "classic rules: plain food only, no specials");
     $p = args.boolFlag($p, "setup", "", "show the title screen before starting");
+    $p = withBlocksFlag($p);
     return withBotFlags($p, SOLO_BOTS);
 }
 
@@ -254,6 +257,12 @@ func withFieldFlags(p as args.Parser) {
         "",
         host.DEFAULT_TICK_MS,
         "milliseconds per move; lower is faster");
+}
+
+# withBlocksFlag is the display option every subcommand that draws the field offers.
+# It changes only this terminal's picture, so each player picks it for themselves.
+func withBlocksFlag(p as args.Parser) {
+    return args.boolFlag($p, "blocks", "", "draw snakes as colour blocks shading to the tail");
 }
 
 # withLivesFlag is the lives option, offered by every subcommand that hosts a game so
@@ -324,7 +333,8 @@ func hostPlan(r as args.Result) {
         specials: not args.asBool($r, "plain"),
         lobby: not args.asBool($r, "now"),
         lives: rules.livesOr(args.asInt($r, "lives")),
-        wrap: args.asBool($r, "wrap")
+        wrap: args.asBool($r, "wrap"),
+        blocks: args.asBool($r, "blocks")
     };
     return $out;
 }
@@ -352,7 +362,8 @@ func soloPlan(r as args.Result) {
         specials: not args.asBool($r, "plain"),
         lobby: args.asBool($r, "setup"),
         lives: rules.livesOr(args.asInt($r, "lives")),
-        wrap: args.asBool($r, "wrap")
+        wrap: args.asBool($r, "wrap"),
+        blocks: args.asBool($r, "blocks")
     };
     return $out;
 }
@@ -368,7 +379,8 @@ func joinPlan(r as args.Result) {
         mode: $mode,
         address: strings.trim(args.asString($r, "host")),
         name: args.asString($r, "name"),
-        discoverMs: atLeast(args.asInt($r, "timeout"), 1)
+        discoverMs: atLeast(args.asInt($r, "timeout"), 1),
+        blocks: args.asBool($r, "blocks")
     };
     return $out;
 }

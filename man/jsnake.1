@@ -133,6 +133,12 @@ other snakes can kill you. The frame is drawn dashed rather than solid in that m
 .B \-\-plain
 Classic rules: plain food only, no specials.
 .TP
+.B \-\-blocks
+Draw the snakes as blocks in their colour instead of letters. A body is cut into four
+equal quarters shading from \fB\[u2588]\fR at the head to \fB\[u2591]\fR at the tail;
+a ghosting snake is \fB\[u2591]\fR all over. Heads stay \fB@\fR and food keeps its
+letters. Only this terminal's picture changes, so each player chooses for themselves.
+.TP
 .B \-\-now
 Skip the title screen and start at once.
 .TP
@@ -165,6 +171,10 @@ Your name, shown to others. Default \fBguest\fR.
 .TP
 .BI \-t ", " \-\-timeout " MS"
 How long to look for games, in milliseconds. Default \fB700\fR.
+.TP
+.B \-\-blocks
+Draw the snakes as colour blocks, as for
+.BR host .
 .SS solo
 .TP
 .BI \-n ", " \-\-name " NAME"
@@ -181,7 +191,7 @@ Default \fBnormal\fR.
 .B \-\-setup
 Show the title screen before starting, instead of starting at once.
 .PP
-.BR \-w ", " \-\-width ", " \-\-height ", " \-\-tick ", " \-\-lives ", " \-\-wrap " and " \-\-plain
+.BR \-w ", " \-\-width ", " \-\-height ", " \-\-tick ", " \-\-lives ", " \-\-wrap ", " \-\-plain " and " \-\-blocks
 mean what they do for
 .BR host .
 .SS list

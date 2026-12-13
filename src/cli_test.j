@@ -468,6 +468,18 @@ func testPlainTurnsTheSpecialsOff() {
     testing.assertFalse(plan([SOLO, "--plain"]).hostOpts.specials);
 }
 
+func testBlocksIsOffByDefault() {
+    testing.assertFalse(plan([HOST]).hostOpts.blocks);
+    testing.assertFalse(plan([SOLO]).hostOpts.blocks);
+    testing.assertFalse(plan([JOIN]).guestOpts.blocks);
+}
+
+func testBlocksTurnsOnForEverySubcommandThatDraws() {
+    testing.assertTrue(plan([HOST, "--blocks"]).hostOpts.blocks);
+    testing.assertTrue(plan([SOLO, "--blocks"]).hostOpts.blocks);
+    testing.assertTrue(plan([JOIN, "--blocks"]).guestOpts.blocks);
+}
+
 func testAPlainGameReallyHasNoSpecials() {
     def o as host.Options init plan([SOLO, "--plain"]).hostOpts;
     def t as host.Table init host.newTable($o.width, $o.height, 1, $o.capacity, $o.tickMs);

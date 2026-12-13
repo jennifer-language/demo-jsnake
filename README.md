@@ -297,6 +297,37 @@ one of each special is ever on the field at a time.
 
 `--plain` turns all of it off for a table that wants the classic game.
 
+### Colour blocks
+
+`--blocks` (on `host`, `join` and `solo`) draws each snake as solid blocks in its
+colour instead of a letter. The body is cut into four equal quarters that shade from
+`█` behind the head to `░` at the tail, so every snake shows which way it is going and
+where it ends. A ghosting snake is `░` all over: the one snake with no solid part is
+the one that can slip through you. Heads stay `@` and food keeps its letters.
+
+```
+┌────────────────────────────────────────┐
+│                                        │
+│        ░░░░▒▒▒▒▓▓▓▓████@          *    │
+│                                        │
+│     ░░▒▒▓▓██@                          │
+│                              @░░░░░░░  │
+│  C                                     │
+└────────────────────────────────────────┘
+>*█ ada             170  len  17  ♥3  alive
+  █ cpu1-normal      90  len   9  ♥3  alive
+  █ cpu2-normal      80  len   8  ♥3  ghost 40
+```
+
+<sup>Rendered by `view.renderOn` with blocks on; on a terminal each snake is in its own
+colour.</sup>
+
+Only your own terminal's picture changes, so each player picks it for themselves. The
+letters stay the default because they still tell snakes apart without colour, or to a
+player who cannot tell red from green. The shades are in the PC character set, so the
+Linux console draws them; like the box border, they assume a terminal that draws them
+one column wide.
+
 ### Hosting
 
 ```sh

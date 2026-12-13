@@ -62,6 +62,22 @@ export def const BODY_COLORS as list of string init [
 ];
 
 /**
+ * The shades a snake's body is drawn with under `--blocks`, from the neck to the tail:
+ * the body is cut into four equal bands, solid at the head end and fading to the tail,
+ * so a snake shows which way it is going and where it ends. Each is one column wide on
+ * the terminals the box border already assumes, and all four are in the PC character
+ * set, so the Linux console draws them too.
+ */
+export def const BLOCK_SHADES as list of string init ["█", "▓", "▒", "░"];
+
+/**
+ * The shade a ghosting snake's whole body is drawn with under `--blocks`: a pale band
+ * with no solid part, which no banded snake looks like, so everyone sees who can slip
+ * through them.
+ */
+export def const GHOST_SHADE as string init "░";
+
+/**
  * The glyph every snake's head is drawn with, in that snake's own colour. A head
  * is the one cell a player must find instantly, so it is the same shape for
  * everyone and different from every body glyph.
@@ -336,6 +352,33 @@ export func colorFor(id as int) as string {
     return BODY_COLORS[paletteIndex($id, len(BODY_COLORS))];
 }
 
+/**
+ * The glyph for one body cell. With `blocks` off it is the player's letter
+ * (`glyphFor`). With it on, body cell `j` of `body` (0 at the neck) gets the shade of
+ * its quarter of the body, `BLOCK_SHADES[j * 4 / body]`, or `GHOST_SHADE` for a
+ * ghosting snake. An id outside the colour palette (a corrupt message: the game seats
+ * at most `rules.MAX_PLAYERS`) keeps its letter, because its colour is another
+ * player's.
+ * @param id {int} the player id
+ * @param j {int} the body cell, 0 for the one behind the head
+ * @param body {int} how many body cells the snake has, head not counted
+ * @param ghost {bool} whether the snake is ghosting
+ * @param blocks {bool} whether to draw shade blocks instead of letters
+ * @return {string} a one-column glyph
+ */
+export func bodyGlyph(id as int, j as int, body as int, ghost as bool, blocks as bool) as string {
+    if (not $blocks or $id < 1 or $id > len(BODY_COLORS)) {
+        return glyphFor($id);
+    }
+    if ($ghost) {
+        return GHOST_SHADE;
+    }
+    if ($body < 1 or $j < 0 or $j >= $body) {
+        return BLOCK_SHADES[0];
+    }
+    return BLOCK_SHADES[$j * len(BLOCK_SHADES) // $body];
+}
+
 # paletteIndex maps any id, including a negative one from a corrupt message, onto
 # a real slot: ids start at 1, so 1 maps to the first entry. No guard is needed for
 # a negative id, because Jennifer's `%` is floored - `(-8) % 8` is 0, not -0 or -8 -
@@ -415,7 +458,13 @@ export func renderWith(
     rows as int,
     cols as int,
     legend as string) as screen.Buffer {
-    return renderOn(blankFor(screen.newScreen(1, 1), $rows, $cols), $g, $myId, $status, $legend);
+    return renderOn(
+        blankFor(screen.newScreen(1, 1), $rows, $cols),
+        $g,
+        $myId,
+        $status,
+        $legend,
+        false);
 }
 
 /**
@@ -431,6 +480,7 @@ export func renderWith(
  * @param myId {int} the player id at this terminal, or 0 for a spectator
  * @param status {string} a short status note for the header
  * @param legend {string} the key line to draw, `HOST_KEYS` or `GUEST_KEYS`
+ * @param blocks {bool} draw snake bodies as shade blocks (`bodyGlyph`) instead of letters
  * @return {screen.Buffer} the frame
  */
 export func renderOn(
@@ -438,8 +488,9 @@ export func renderOn(
     g as rules.Game,
     myId as int,
     status as string,
-    legend as string) as screen.Buffer {
-    return draw($blank, $g, $myId, $status, $legend);
+    legend as string,
+    blocks as bool) as screen.Buffer {
+    return draw($blank, $g, $myId, $status, $legend, $blocks);
 }
 
 /**
@@ -486,7 +537,8 @@ func draw(
     g as rules.Game,
     myId as int,
     status as string,
-    legend as string) {
+    legend as string,
+    blocks as bool) {
     def rows as int init $blank.rows;
     def cols as int init $blank.cols;
     def sizing as Fit init fit($g, $rows, $cols);
@@ -505,8 +557,8 @@ func draw(
     def buf as screen.Buffer init $blank;
     $buf = screen.text($buf, 0, 0, header($g, $status));
     $buf = drawBorder($buf, $g);
-    $buf = screen.textMany($buf, fieldSpans($g));
-    $buf = drawScores($buf, $g, $myId);
+    $buf = screen.textMany($buf, fieldSpans($g, $blocks));
+    $buf = drawScores($buf, $g, $myId, $blocks);
     $buf = screen.text($buf, 0, $g.height + len($g.snakes) + 3, $legend);
     if ($g.specials) {
         return screen.text($buf, 0, $g.height + len($g.snakes) + 4, foodLegend());
@@ -578,7 +630,7 @@ func drawBorder(buf as screen.Buffer, g as rules.Game) {
 # living snake's body, then the heads, so a head that shares a cell with another snake's
 # tail is still the glyph the player sees. It is one list so `render` paints the whole
 # field with a single `screen.textMany` call rather than one call per glyph.
-func fieldSpans(g as rules.Game) {
+func fieldSpans(g as rules.Game, blocks as bool) {
     def spans as list of screen.Span init [];
     for (def f in $g.food) {
         if (onField($f.cell)) {
@@ -589,11 +641,14 @@ func fieldSpans(g as rules.Game) {
         if (not $s.alive) {
             continue;
         }
-        def glyph as string init glyphFor($s.id);
         def color as string init colorFor($s.id);
+        def body as int init len($s.cells) - 1;
         for (def i as int init 1; $i < len($s.cells); $i = $i + 1) {
             if (onField($s.cells[$i])) {
-                $spans[] = plot($s.cells[$i], $glyph, $color);
+                $spans[] = plot(
+                    $s.cells[$i],
+                    bodyGlyph($s.id, $i - 1, $body, $s.ghost > 0, $blocks),
+                    $color);
             }
         }
     }
@@ -617,7 +672,7 @@ func plot(cell as geom.Point, glyph as string, color as string) {
 }
 
 # drawScores writes one scoreboard row per player, below the field box.
-func drawScores(buf as screen.Buffer, g as rules.Game, myId as int) {
+func drawScores(buf as screen.Buffer, g as rules.Game, myId as int, blocks as bool) {
     def out as screen.Buffer init $buf;
     def top as int init $g.height + 3;
     def leader as int init rules.leaderId($g);
@@ -627,7 +682,12 @@ func drawScores(buf as screen.Buffer, g as rules.Game, myId as int) {
             $out,
             0,
             $top + $i,
-            scoreRow($s, $s.id == $myId, $s.id == $leader, $g.lives),
+            scoreRowWith(
+                $s,
+                $s.id == $myId,
+                $s.id == $leader,
+                $g.lives,
+                bodyGlyph($s.id, 0, 1, false, $blocks)),
             colorFor($s.id));
     }
     return $out;
@@ -659,6 +719,25 @@ export func scoreLine(s as rules.Snake, mine as bool, leading as bool) as string
  * @return {string} the row text, no terminator
  */
 export func scoreRow(s as rules.Snake, mine as bool, leading as bool, lives as int) as string {
+    return scoreRowWith($s, $mine, $leading, $lives, glyphFor($s.id));
+}
+
+/**
+ * `scoreRow` with the snake's mark given: its letter, or under `--blocks` a solid
+ * block, so the row shows what the snake looks like on the field.
+ * @param s {rules.Snake} the snake to describe
+ * @param mine {bool} whether this is the player at this terminal
+ * @param leading {bool} whether this snake has the highest score
+ * @param lives {int} the game's lives setting, or `rules.UNLIMITED_LIVES`
+ * @param mark {string} the one-column mark drawn before the name
+ * @return {string} the row text, no terminator
+ */
+export func scoreRowWith(
+    s as rules.Snake,
+    mine as bool,
+    leading as bool,
+    lives as int,
+    mark as string) as string {
     def marker as string init " ";
     if ($mine) {
         $marker = YOU_MARKER;
@@ -671,7 +750,7 @@ export func scoreRow(s as rules.Snake, mine as bool, leading as bool, lives as i
         "%s%s%s %s|pad=13 %d|pad=5  len %d|pad=3  %s|pad=3 %s",
         $marker,
         $crown,
-        glyphFor($s.id),
+        $mark,
         $s.name,
         $s.score,
         bodyLength($s),
