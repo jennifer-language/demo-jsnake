@@ -3,10 +3,9 @@
 #
 # Lint, format-check and test on every push and pull request.
 #
-# Against the **tip of Jennifer's main branch**, not a release: the game's floor is
-# 0.25.0 and that is not released yet, so a dev build is the only interpreter that can
-# run it. That also means this workflow is an early-warning system for the language as much
-# as for the game: a breaking change upstream shows up here before anyone hits it by hand.
+# Against the **tip of Jennifer's main branch**, not a release, on purpose: this workflow
+# is an early-warning system for the language as much as for the game, so a breaking
+# change upstream shows up here before anyone hits it by hand.
 
 name: ci
 

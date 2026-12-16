@@ -502,10 +502,9 @@ packaging builds on and what a by-hand install unpacks.
 
 `.github/workflows/ci.yml` runs on every push and weekly: format check, lint at zero
 findings, the whole suite, coverage (reported, not gated), the smoke script, and a tarball
-that is unpacked and run. It builds **Jennifer from `main`**, not a release — the game's
-floor is 0.25.0 and that is not released yet, so a dev build is the only interpreter that
-can run it. That makes CI an early warning for the language too — a breaking change
-upstream shows up here before anyone hits it by hand.
+that is unpacked and run. It builds **Jennifer from `main`**, not a release, on purpose:
+that makes CI an early warning for the language too, since a breaking change upstream
+shows up here before anyone hits it by hand.
 
 `.github/workflows/release.yml` runs on a SemVer tag: it injects the version, checks the
 injected value actually equals the tag, re-runs every check, verifies the tarball runs
@@ -517,7 +516,7 @@ There is nothing to build — it is source.
 
 ```sh
 jennifer test src/rules_test.j     # one module
-for f in src/*_test.j; do jennifer test "$f"; done   # everything: 896 tests, ~35s
+for f in src/*_test.j; do jennifer test "$f"; done   # everything
 jennifer lint src/*.j bin/jsnake   # must stay at zero findings
 jennifer fmt -l src/*.j            # must print nothing
 jennifer test --coverage src/rules_test.j            # statement coverage
@@ -572,11 +571,10 @@ number, and they poll for data rather than sleeping on a timer.
 Jennifer **0.29.0 or newer**, the default `jennifer` binary. Not `jennifer-tiny`: it stubs
 `net` (no sockets to play over) and `term` (no raw-mode keyboard).
 
-0.25.0 is where the two interfaces the game is built on arrive — `screen.startInput`, the
-background keyboard reader a free-running loop polls instead of blocking on a keypress, and
-`net.setReadDeadline`, which turns a blocking socket read into the per-tick poll the whole
-transport layer depends on. The floor is 0.29.0 for `channel.size`; 0.28.0 brought
-`time.unixMilliseconds` and `net.connectWith`.
+The game is built on two interfaces: `screen.startInput`, the background keyboard reader
+a free-running loop polls instead of blocking on a keypress, and `net.setReadDeadline`,
+which turns a blocking socket read into the per-tick poll the whole transport layer
+depends on. The floor is 0.29.0, for `channel.size`.
 
 The floor is checked twice over. Every source file carries
 `# pragma-jennifer-version: >=0.29.0` and the interpreter checks it at read time, so the
@@ -589,7 +587,7 @@ satisfies any floor, so building from `main` works too. And `[engines]` in
 ### With jvc
 
 jsnake is an **app**, not a deck — an unscoped name and a `[package] bin` — so
-[jvc](https://github.com/jennifer-language/app-jvc), Jennifer's deck manager, installs
+[jvc](https://github.com/jennifer-language/jvc), Jennifer's deck manager, installs
 it once **per user onto your `PATH`** instead of vendoring it into a project:
 
 ```sh
