@@ -351,7 +351,7 @@ export func fromOffer(m as proto.Message, seenAt as string) as Found {
  * @param extra {Found} a newly seen host
  * @return {list of Found} the list, with `extra` added at most once
  */
-export func merge(found as list of Found, extra as Found) as list of Found {
+func merge(found as list of Found, extra as Found) as list of Found {
     for (def f in $found) {
         if ($f.address == $extra.address) {
             return $found;
