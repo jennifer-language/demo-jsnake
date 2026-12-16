@@ -621,7 +621,7 @@ func testTheLargestStateLineFitsWhatAStreamWillBuffer() {
 }
 
 func testAReadBufferCannotTruncateADatagram() {
-    # The bug this guards: a UDP read with a buffer smaller than the datagram does not
+    # A UDP read with a buffer smaller than the datagram does not
     # leave the rest for next time - the kernel discards it, the STATE fails to decode,
     # and the client's screen freezes while the game carries on.
     testing.assertTrue(link.READ_SIZE > link.MAX_DATAGRAM);

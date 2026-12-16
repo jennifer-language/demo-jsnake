@@ -1441,9 +1441,9 @@ func testReseatWillNotSeatMoreBotsThanSeats() {
 # --- the cap must not bind unless the host asked for it ----------------------
 
 func testTheDefaultCapDoesNotBindAtAll() {
-    # The bug this guards: a default --width / --height was capping the negotiation,
-    # so a 50x160 terminal still got a 44x16 field and the title screen claimed that
-    # was the largest the terminals could show.
+    # A default --width / --height must not cap the negotiation: a 50x160 terminal
+    # gets more than a 44x16 field, and the title screen reports what the terminals
+    # can really show.
     def o as Options init defaults();
     def t as Table init newTable($o.width, $o.height, 1, 2, 200);
     def room as view.Room init agreedField($t, capFrom($o), 50, 160);
@@ -1512,8 +1512,8 @@ func titled(t as Table, room as view.Room, limit as string) {
 # --- a watching host still constrains the field ------------------------------
 
 func testAWatchingHostsTerminalStillDecidesTheSize() {
-    # The second bug this guards: --watch leaves the host with no seat, so before the
-    # fix its terminal was not consulted - yet it is the one drawing the game.
+    # --watch leaves the host with no seat, but its terminal is the one drawing the
+    # game, so it is still consulted.
     def o as Options init defaults();
     def t as Table init newTable($o.width, $o.height, 1, 2, 200);
     testing.assertEqual(len($t.players), 0);
@@ -1581,8 +1581,8 @@ func testAnOrdinaryTerminalIsNotHeldBackByEitherTransport() {
 }
 
 func testAWideDisplayFinallyGetsItsWidth() {
-    # The bug this guards: rules.MAX_WIDTH was 120, so a 190-column display was cut to
-    # about two thirds of its width for no reason the code could justify.
+    # A 190-column display is not cut to a fixed maximum width: the field takes all
+    # but the border of it.
     def o as Options init defaults();
     $o.mode = link.TCP;
     def t as Table init newTable($o.width, $o.height, 1, 2, 200);
@@ -1941,8 +1941,8 @@ func testMaxBotsIsNeverNegative() {
 }
 
 func testTheBotsRowIsHeldToWhatCanBeSeated() {
-    # The bug this fixes: `--players 8 --bots 8` with the host playing seats one person and
-    # seven computers, but the title screen went on reading `computer players 8`.
+    # `--players 8 --bots 8` with the host playing seats one person and seven
+    # computers, and the title screen must not go on reading `computer players 8`.
     def o as Options init defaults();
     $o.capacity = 8;
     $o.bots = 8;
@@ -2058,8 +2058,8 @@ func testAPlayerKeepsItsIdAcrossARound() {
 }
 
 func testIdsSurviveEvenWhenTheSeatingOrderChanges() {
-    # The bug's exact shape: a computer player was seated before the person arrived, so the
-    # person had id 3; on the rebuild the people go first and they would have become id 2.
+    # A computer player seated before the person arrived gives the person id 3; on the
+    # rebuild the people go first, and without kept ids they would become id 2.
     def o as Options init defaults();
     $o.capacity = 4;
     $o.bots = 1;
