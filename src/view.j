@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 /**
  * Drawing a game onto a terminal, over the `screen` module's cell buffer.
@@ -459,7 +459,7 @@ export func renderWith(
     cols as int,
     legend as string) as screen.Buffer {
     return renderOn(
-        blankFor(screen.newScreen(1, 1), $rows, $cols),
+        blankFor(screen.buffer(1, 1), $rows, $cols),
         $g,
         $myId,
         $status,
@@ -470,7 +470,7 @@ export func renderWith(
 /**
  * Draw the game onto a blank frame the caller keeps, rather than one built for this call.
  *
- * `screen.newScreen` fills its buffer one cell at a time in interpreted code, which on a
+ * `screen.buffer` fills its buffer one cell at a time in interpreted code, which on a
  * 110x244 terminal is about 33 ms - most of a frame - against under 2 ms to copy a blank
  * buffer that already exists. A loop that draws every tick therefore keeps one blank frame
  * from `blankFor` and draws on it. The frame size is the blank's size; `blank` is never
@@ -515,7 +515,7 @@ export func blankFor(cached as screen.Buffer, rows as int, cols as int) as scree
     if ($cached.rows == $high and $cached.cols == $wide) {
         return $cached;
     }
-    return screen.newScreen($high, $wide);
+    return screen.buffer($wide, $high);
 }
 
 # usable substitutes a conventional size when the terminal reports none.
@@ -813,7 +813,7 @@ export func message(
     cols as int) as screen.Buffer {
     def high as int init usable($rows, FALLBACK_ROWS);
     def wide as int init usable($cols, FALLBACK_COLS);
-    def buf as screen.Buffer init screen.newScreen($high, $wide);
+    def buf as screen.Buffer init screen.buffer($wide, $high);
     def inner as int init widest($lines);
     if (len($title) > $inner) {
         $inner = len($title);

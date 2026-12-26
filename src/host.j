@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: net
 
 /**
@@ -1416,7 +1416,7 @@ func lobby(
     def setup as Setup init setupFrom($opts);
     def table as Table init tableFor($opts, $setup, $keep);
     def net as link.Host init $wire;
-    def frame as screen.Buffer init screen.newScreen(1, 1);
+    def frame as screen.Buffer init screen.buffer(1, 1);
     def nextPublish as int init 0;
     def waiting as bool init true;
     while ($waiting) {
@@ -1936,10 +1936,10 @@ func loop(
     opts as Options) {
     def table as Table init $start;
     def net as link.Host init $wire;
-    def frame as screen.Buffer init screen.newScreen(1, 1);
+    def frame as screen.Buffer init screen.buffer(1, 1);
     # The blank frame every tick draws on, rebuilt only when the terminal is resized:
     # building one costs most of a frame on a large terminal (see `view.renderOn`).
-    def blank as screen.Buffer init screen.newScreen(1, 1);
+    def blank as screen.Buffer init screen.buffer(1, 1);
     def nextTick as int init nowMs();
     def running as bool init true;
     while ($running) {

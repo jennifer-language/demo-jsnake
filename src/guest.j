@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: net
 
 /**
@@ -635,8 +635,8 @@ func session(
     blocks as bool) {
     def wire as link.Client init $start;
     def out as Seat init $seat;
-    def frame as screen.Buffer init screen.newScreen(1, 1);
-    def blank as screen.Buffer init screen.newScreen(1, 1);
+    def frame as screen.Buffer init screen.buffer(1, 1);
+    def blank as screen.Buffer init screen.buffer(1, 1);
     # Nothing has been drawn yet: a zero size never matches a real one, so the first pass
     # draws.
     def shown as Shown init Shown{stalled: false, rows: 0, cols: 0};

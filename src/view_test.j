@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 #
 # White-box tests for view.j. The renderer is pure, so every one of these runs
 # with no terminal: a frame is a cell buffer, and a test reads the cells back
@@ -97,7 +97,7 @@ func testTheGlyphAndColourPalettesAreTheSameLength() {
 func testEveryPaletteColourIsOneScreenKnows() {
     # screen.textColor throws on a name it does not know, so a typo in the
     # palette would only show up when that player joined. Check it here instead.
-    def probe as screen.Buffer init screen.newScreen(1, 4);
+    def probe as screen.Buffer init screen.buffer(4, 1);
     for (def color in BODY_COLORS) {
         testing.assertEqual(
             ansi.strip(screen.get(screen.textColor($probe, 0, 0, "x", $color), 0, 0)),
@@ -234,7 +234,7 @@ func testRenderOnWithBlocksShadesTheField() {
         geom.at(6, 3),
         geom.at(5, 3)
     ];
-    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
+    def blank as screen.Buffer init blankFor(screen.buffer(1, 1), 24, 80);
     def buf as screen.Buffer init renderOn($blank, $g, 1, "ok", HOST_KEYS, true);
     def drawn as string init "";
     for (def x in 5..10) {
@@ -250,7 +250,7 @@ func testRenderOnWithBlocksShadesTheField() {
 func testRenderOnWithBlocksDrawsAGhostPale() {
     def g as rules.Game init staged();
     $g.snakes[0].ghost = 5;
-    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
+    def blank as screen.Buffer init blankFor(screen.buffer(1, 1), 24, 80);
     def buf as screen.Buffer init renderOn($blank, $g, 1, "ok", HOST_KEYS, true);
     testing.assertEqual(seen($buf, FIELD_X + 4, FIELD_Y + 3), GHOST_SHADE);
     testing.assertEqual(seen($buf, FIELD_X + 3, FIELD_Y + 3), GHOST_SHADE);
@@ -409,7 +409,7 @@ func testNoFoodGlyphLooksLikeASnake() {
 }
 
 func testEveryFoodColourIsOneScreenKnows() {
-    def probe as screen.Buffer init screen.newScreen(1, 4);
+    def probe as screen.Buffer init screen.buffer(4, 1);
     for (def kind in rules.FOOD_KINDS) {
         def cell as string init ansi.strip(screen.get(
             screen.textColor($probe, 0, 0, "x", foodColor($kind)),
@@ -1112,7 +1112,7 @@ func testRenderOnABlankFrameDrawsExactlyWhatRenderDraws() {
     # The host and client loops draw with renderOn so they can keep one blank frame
     # instead of building a new one every tick. That is only safe while the two paths
     # cannot disagree.
-    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
+    def blank as screen.Buffer init blankFor(screen.buffer(1, 1), 24, 80);
     testing.assertEqual(
         renderOn($blank, staged(), 1, "ok", HOST_KEYS, false),
         render(staged(), 1, "ok", 24, 80));
@@ -1124,27 +1124,27 @@ func testRenderOnABlankFrameDrawsExactlyWhatRenderDraws() {
 func testOneBlankFrameServesFrameAfterFrame() {
     # The frame drawn on a blank must never leak back into it: the next frame drawn on
     # the same blank has to come out as if it were the first.
-    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
+    def blank as screen.Buffer init blankFor(screen.buffer(1, 1), 24, 80);
     def g as rules.Game init staged();
     renderOn($blank, $g, 1, "first", HOST_KEYS, false);
     def later as rules.Game init rules.advance($g);
     testing.assertEqual(
         renderOn($blank, $later, 1, "second", HOST_KEYS, false),
         render($later, 1, "second", 24, 80));
-    testing.assertEqual($blank, screen.newScreen(24, 80));
+    testing.assertEqual($blank, screen.buffer(80, 24));
 }
 
 func testATooSmallTerminalStillGetsItsExplanationThroughRenderOn() {
     def g as rules.Game init rules.newGame(60, 30, 1);
-    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 10, 40);
+    def blank as screen.Buffer init blankFor(screen.buffer(1, 1), 10, 40);
     testing.assertEqual(
         renderOn($blank, $g, 1, "ok", HOST_KEYS, false),
         render($g, 1, "ok", 10, 40));
 }
 
 func testBlankForKeepsItsFrameUntilTheTerminalIsResized() {
-    def first as screen.Buffer init blankFor(screen.newScreen(1, 1), 24, 80);
-    testing.assertEqual($first, screen.newScreen(24, 80));
+    def first as screen.Buffer init blankFor(screen.buffer(1, 1), 24, 80);
+    testing.assertEqual($first, screen.buffer(80, 24));
     testing.assertEqual(blankFor($first, 24, 80), $first);
     def wider as screen.Buffer init blankFor($first, 24, 100);
     testing.assertEqual($wider.rows, 24);
@@ -1154,7 +1154,7 @@ func testBlankForKeepsItsFrameUntilTheTerminalIsResized() {
 func testBlankForGivesAnUnknownSizeTheSameFallbackAsRender() {
     # A pty with no window size reports 0 x 0; render draws 80 x 24 for that, so the
     # blank it is drawn on has to be the same size or the two paths diverge.
-    def blank as screen.Buffer init blankFor(screen.newScreen(1, 1), 0, 0);
+    def blank as screen.Buffer init blankFor(screen.buffer(1, 1), 0, 0);
     testing.assertEqual($blank.rows, FALLBACK_ROWS);
     testing.assertEqual($blank.cols, FALLBACK_COLS);
     testing.assertEqual(
