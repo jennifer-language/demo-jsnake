@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-only
-# SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
+# SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
 # pragma-jennifer-version: >=0.29.0
 # pragma-jennifer-capability: net
 
@@ -29,7 +29,7 @@
  * claims: the IP comes from the datagram's own source address and only the port
  * comes from the payload, so a host cannot advertise somebody else's machine.
  * @module beacon
- * @author mplx <jennifer@mplx.dev>
+ * @author mplx <mplx@jennifer-lang.dev>
  * @license LGPL-3.0-only
  * @example
  * import "./beacon.j" as beacon;

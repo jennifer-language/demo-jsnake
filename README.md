@@ -685,7 +685,7 @@ two decode as one; setting the constant to `true` makes every legend say `esc es
 
 ## License
 
-LGPL-3.0-only. Copyright (C) 2026 mplx <jennifer@mplx.dev>.
+LGPL-3.0-only. Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>.
 
 The full text is in [`LICENSE`](LICENSE). LGPL-3.0 is written as a set of additional
 permissions on top of GPL-3.0 and incorporates it by reference, so the GPL text it

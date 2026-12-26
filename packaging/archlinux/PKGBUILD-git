@@ -1,4 +1,4 @@
-# Maintainer: mplx <jennifer@mplx.dev>
+# Maintainer: mplx <mplx@jennifer-lang.dev>
 #
 # AUR PKGBUILD for `jsnake-git`: builds from the tip of main. Pair to `PKGBUILD`,
 # which installs a tagged release tarball. Use this one while the project has no

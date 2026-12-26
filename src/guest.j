@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-only
-# SPDX-FileCopyrightText: Copyright (C) 2026 mplx <jennifer@mplx.dev>
+# SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
 # pragma-jennifer-version: >=0.29.0
 # pragma-jennifer-capability: net
 
@@ -25,7 +25,7 @@
  * about their next move sends nothing, and a UDP host has no socket to watch, so
  * a `PING` goes out every `PING_MS` to keep the seat.
  * @module guest
- * @author mplx <jennifer@mplx.dev>
+ * @author mplx <mplx@jennifer-lang.dev>
  * @license LGPL-3.0-only
  * @example
  * import "./guest.j" as guest;
